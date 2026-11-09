@@ -47,8 +47,10 @@ export default function MapView({ place, radiusKm, inRange, others }: Props) {
     if (!instance || !group) return;
     group.clearLayers();
 
-    const center: L.LatLngExpression = [place.lat, place.lon];
-    const circle = L.circle(center, { radius: radiusKm * 1000, color: '#1f6f4a', weight: 2, fillColor: '#1f6f4a', fillOpacity: 0.07 }).addTo(group);
+    const center = L.latLng(place.lat, place.lon);
+    // Eerst het beeld zetten: Leaflet tekent lagen pas als de kaart een middelpunt en zoom heeft.
+    instance.fitBounds(center.toBounds(radiusKm * 2000), { padding: [12, 12] });
+    L.circle(center, { radius: radiusKm * 1000, color: '#1f6f4a', weight: 2, fillColor: '#1f6f4a', fillOpacity: 0.07 }).addTo(group);
     L.circleMarker(center, { radius: 6, color: '#ffffff', weight: 2, fillColor: '#1d1b16', fillOpacity: 1 })
       .bindTooltip(escapeHtml(place.label))
       .addTo(group);
@@ -64,7 +66,6 @@ export default function MapView({ place, radiusKm, inRange, others }: Props) {
         .bindPopup(`<strong>${escapeHtml(chain.name)}</strong><br>${escapeHtml(store.address || store.name)}<br>${formatDistance(store.distanceKm)}`)
         .addTo(group);
     }
-    instance.fitBounds(circle.getBounds(), { padding: [12, 12] });
   }, [place, radiusKm, inRange, others]);
 
   return <div ref={container} className="map" role="application" aria-label={`Kaart met filialen binnen ${radiusKm} km van ${place.label}`} />;

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AppStateProvider, useAppState } from './state/appState';
 import { DataProvider, useData } from './state/data';
+import { ErrorBoundary } from './ui/common';
 import { formatDayTime } from './ui/format';
 import { BasketIcon, ListIcon, PinIcon, TagIcon } from './ui/icons';
 import { ListView } from './views/ListView';
@@ -109,7 +110,19 @@ export function App() {
   return (
     <AppStateProvider>
       <DataProvider>
-        <Shell />
+        <ErrorBoundary
+          fallback={
+            <div className="crash">
+              <h1>Er ging iets mis</h1>
+              <p>Je lijst is bewaard. Herlaad de pagina om verder te gaan.</p>
+              <button type="button" className="button primary" onClick={() => window.location.reload()}>
+                Herladen
+              </button>
+            </div>
+          }
+        >
+          <Shell />
+        </ErrorBoundary>
       </DataProvider>
     </AppStateProvider>
   );

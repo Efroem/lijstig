@@ -5,7 +5,7 @@ import { storesWithin } from '../shared/geo';
 import type { DatasetStatus } from '../shared/types';
 import { MAX_RADIUS, MIN_RADIUS, useAppState, useDispatch, type Place } from '../state/appState';
 import { useData } from '../state/data';
-import { ChainBadge, SourceLine } from '../ui/common';
+import { ChainBadge, ErrorBoundary, SourceLine } from '../ui/common';
 import { formatDistance } from '../ui/format';
 import { LocateIcon, PinIcon } from '../ui/icons';
 
@@ -246,9 +246,11 @@ export function StoresView() {
 
       {state.place && stores && (
         <>
-          <Suspense fallback={<div className="map map-loading">Kaart laden…</div>}>
-            <MapView place={state.place} radiusKm={state.radiusKm} inRange={counted} others={others} />
-          </Suspense>
+          <ErrorBoundary fallback={<div className="map map-loading">De kaart kon niet worden geladen. De lijst hieronder werkt wel.</div>}>
+            <Suspense fallback={<div className="map map-loading">Kaart laden…</div>}>
+              <MapView place={state.place} radiusKm={state.radiusKm} inRange={counted} others={others} />
+            </Suspense>
+          </ErrorBoundary>
           <p className="muted small">
             {inRange.length} {inRange.length === 1 ? 'filiaal' : 'filialen'} binnen {state.radiusKm} km, waarvan {counted.length} van aangevinkte supermarkten. Grijze stippen tellen niet mee.{' '}
             <SourceLine source={stores.source} lead="Filialen:" />

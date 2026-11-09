@@ -324,6 +324,20 @@ s {
   font-size: 0.8125rem;
 }
 
+.crash {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 480px;
+  margin: 15vh auto 0;
+  padding: 24px;
+}
+
+.crash h1 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
 /* ---- Bouwstenen ---- */
 
 .button {

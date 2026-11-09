@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Component, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { CHAINS, type ChainId } from '../shared/chains';
 import type { SourceRef } from '../shared/types';
 import { ageInDays, formatDayTime, shortSourceLabel, sourceCaption, sourceTime } from './format';
@@ -92,6 +92,19 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       </div>
     </div>
   );
+}
+
+/** Vangt een fout in een deel van de app op, zodat de rest blijft werken. */
+export class ErrorBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true };
+  }
+
+  render(): ReactNode {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
 }
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
