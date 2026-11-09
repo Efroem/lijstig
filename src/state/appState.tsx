@@ -30,6 +30,8 @@ export interface AppState {
   view: ResultView;
   /** Gekozen winkel in de weergave "één winkel"; null = de goedkoopste. */
   singleChain: ChainId | null;
+  /** Acties meerekenen waarvoor een app of klantenkaart nodig is (bijv. Lidl Plus). */
+  useCards: boolean;
 }
 
 export type Action =
@@ -47,7 +49,8 @@ export type Action =
   | { type: 'setRadius'; radiusKm: number }
   | { type: 'setMaxStores'; maxStores: number }
   | { type: 'setView'; view: ResultView }
-  | { type: 'setSingleChain'; chain: ChainId | null };
+  | { type: 'setSingleChain'; chain: ChainId | null }
+  | { type: 'setUseCards'; value: boolean };
 
 const STORAGE_KEY = 'lijstig:v1';
 export const MIN_RADIUS = 1;
@@ -65,6 +68,7 @@ const DEFAULT_STATE: AppState = {
   maxStores: 2,
   view: 'split',
   singleChain: null,
+  useCards: true,
 };
 
 function newId(): string {
@@ -126,6 +130,8 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, view: action.view };
     case 'setSingleChain':
       return { ...state, singleChain: action.chain };
+    case 'setUseCards':
+      return { ...state, useCards: action.value };
   }
 }
 
@@ -161,6 +167,7 @@ export function restoreState(raw: string | null): AppState {
       maxStores: clamp(Number(saved.maxStores) || DEFAULT_STATE.maxStores, 1, CHAIN_IDS.length),
       view: saved.view === 'single' || saved.view === 'max' ? saved.view : 'split',
       singleChain: saved.singleChain && isChainId(saved.singleChain) ? saved.singleChain : null,
+      useCards: saved.useCards !== false,
     };
   } catch {
     return DEFAULT_STATE;

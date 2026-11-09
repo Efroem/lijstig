@@ -31,6 +31,8 @@ export function stem(token: string): string {
   if (token.length <= 3 || /\d/.test(token)) return token;
   const special = SPECIAL_STEMS[token];
   if (special) return special;
+  // "scharreleieren" → "scharrelei", zodat zoeken op "eieren" de samenstelling vindt.
+  if (token.endsWith('eieren')) return `${token.slice(0, -6)}ei`;
   let t = token;
   // Twee rondes, zodat "groene" → "groen" → "gro" gelijk uitkomt met "groen" → "gro".
   for (let pass = 0; pass < 2; pass++) {

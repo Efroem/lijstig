@@ -121,6 +121,7 @@ export async function refresh(options: RefreshOptions): Promise<RefreshOutcome[]
   const context: AdapterContext = {
     http,
     checkjebon: new CheckjebonSource(http, join(options.dataDir, 'checkjebon-supermarkets.json')),
+    cacheDir: options.dataDir,
     log,
   };
   const outcomes: RefreshOutcome[] = [];

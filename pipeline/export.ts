@@ -20,6 +20,8 @@ import { ADAPTERS } from './adapters/index.ts';
 import { isUnavailable, type Dataset, type Unavailable } from './adapters/types.ts';
 import type { Db, DatasetState, StoredOffer, StoredProduct } from './db.ts';
 
+const MAX_NAMED_PRODUCTS = 6;
+
 function writeJson(path: string, value: unknown): void {
   const tmp = `${path}.tmp`;
   writeFileSync(tmp, JSON.stringify(value));
@@ -73,6 +75,8 @@ export function linkOffers(
     else byName.set(key, [product]);
   }
   const extra: ProductTuple[] = [];
+  /** Eén actieproduct per naam en inhoud, ook als er meerdere acties op lopen. */
+  const synthetic = new Map<string, string>();
   const linked: Offer[] = [];
   if (!offerSource) return { offers: linked, extra };
 
@@ -91,12 +95,20 @@ export function linkOffers(
         }
         const price = item.regularPrice ?? item.promoPrice;
         if (!productId && price !== null && price > 0 && item.name) {
-          productId = `actie:${offer.id}:${index}`;
-          extra.push([productId, item.name, item.sizeText, price, quantity?.amount ?? null, quantity?.kind ?? null, '', 1, FLAG_FROM_OFFER]);
+          const key = `${normalize(item.name)}|${normalize(item.sizeText)}`;
+          productId = synthetic.get(key) ?? null;
+          if (!productId) {
+            productId = `actie:${offer.id}:${index}`;
+            synthetic.set(key, productId);
+            extra.push([productId, item.name, item.sizeText, price, quantity?.amount ?? null, quantity?.kind ?? null, '', 1, FLAG_FROM_OFFER]);
+          }
         }
       }
       return { ...item, productId };
     });
+    // Bij grote acties ("alle Always") staan de namen al in het assortimentsbestand; het
+    // overzicht toont er maar een paar. Dat houdt offers.json klein.
+    const compact = offerProducts.map((item, index) => (index >= MAX_NAMED_PRODUCTS && item.productId ? { ...item, name: '', sizeText: '' } : item));
     linked.push({
       chain,
       id: offer.id,
@@ -108,7 +120,7 @@ export function linkOffers(
       validUntil: offer.validUntil,
       requiresCard: offer.requiresCard,
       url: offer.url,
-      products: offerProducts,
+      products: compact,
       source: offerSource,
     });
   }

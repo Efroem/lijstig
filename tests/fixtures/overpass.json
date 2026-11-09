@@ -1,0 +1,307 @@
+{
+ "osm3s": {
+  "timestamp_osm_base": "2026-11-09T19:39:51Z"
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 30839686,
+   "lat": 52.603883,
+   "lon": 4.6880087,
+   "tags": {
+    "addr:city": "Heiloo",
+    "addr:housenumber": "6",
+    "addr:postcode": "1852KX",
+    "addr:street": "Het Hoekstuk",
+    "brand": "Albert Heijn",
+    "brand:wikidata": "Q1653985",
+    "brand:wikipedia": "nl:Albert Heijn (supermarkt)",
+    "name": "Albert Heijn",
+    "opening_hours": "Mo-Sa 08:00-21:00",
+    "phone": "+31 72 532 4764",
+    "ref": "1606",
+    "shop": "supermarket",
+    "smoking": "no",
+    "source": "BAG",
+    "source:date": "2018-01-08",
+    "website": "https://www.ah.nl/winkel/1606"
+   }
+  },
+  {
+   "type": "node",
+   "id": 251149365,
+   "lat": 52.37807,
+   "lon": 4.9013776,
+   "tags": {
+    "addr:city": "Amsterdam",
+    "addr:country": "NL",
+    "addr:housenumber": "7",
+    "addr:postcode": "1012AB",
+    "addr:street": "Stationsplein",
+    "brand": "Albert Heijn to go",
+    "brand:wikidata": "Q77971185",
+    "name": "Albert Heijn to go",
+    "official_name": "AH to go",
+    "opening_hours": "Mo-Sa 06:00-21:00; Su 10:00-18:00",
+    "operator": "NS Stations",
+    "operator:website": "https://www.nsstations.nl",
+    "operator:wikidata": "Q2249580",
+    "phone": "+31 20 421 8986",
+    "ref": "5607",
+    "shop": "convenience",
+    "website": "https://www.ah.nl/winkel/5607",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 34044328,
+   "lat": 51.8650858,
+   "lon": 4.3551785,
+   "tags": {
+    "addr:city": "Hoogvliet Rotterdam",
+    "addr:housenumber": "305",
+    "addr:postcode": "3191EG",
+    "addr:street": "Kinheim",
+    "brand": "Albert Heijn XL",
+    "brand:wikidata": "Q78163765",
+    "brand:wikipedia": "nl:Albert Heijn (supermarkt)",
+    "name": "Albert Heijn XL",
+    "opening_hours": "Mo-Su 08:00-21:00",
+    "phone": "+31 10 416 8879",
+    "ref": "1617",
+    "shop": "supermarket",
+    "website": "https://www.ah.nl/winkel/1617",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 34044506,
+   "lat": 51.3650295,
+   "lon": 6.1519427,
+   "tags": {
+    "addr:city": "Venlo",
+    "addr:housenumber": "7",
+    "addr:postcode": "5921GX",
+    "addr:street": "Laurentiusplein",
+    "branch": "Blerick Laurentiusplein",
+    "brand": "Jumbo",
+    "brand:website": "https://www.jumbo.com",
+    "brand:wikidata": "Q2262314",
+    "name": "Jumbo",
+    "old_name": "Jumbo Beej Benders",
+    "opening_hours": "Mo-Sa 08:00-21:00; Su 09:00-20:00",
+    "phone": "+31 77 3030130",
+    "shop": "supermarket",
+    "source": "BAG",
+    "source:date": "2014-06-12",
+    "website": "https://www.jumbo.com/winkel/blerick/jumbo-blerick-laurentiusplein"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4373784910,
+   "lat": 51.6902524,
+   "lon": 5.2994389,
+   "tags": {
+    "addr:city": "'s-Hertogenbosch",
+    "addr:housenumber": "54",
+    "addr:postcode": "5211DN",
+    "addr:street": "Visstraat",
+    "branch": "Den Bosch Visstraat",
+    "brand": "Jumbo City",
+    "brand:website": "https://www.jumbo.com/winkel/jumbo-city",
+    "brand:wikidata": "Q124846605",
+    "check_date": "2025-12-07",
+    "name": "Jumbo City",
+    "opening_hours": "Mo-Sa 08:00-21:00; Su 09:00-20:00",
+    "operator": "Jumbo",
+    "operator:wikidata": "Q2262314",
+    "phone": "+31 73 3035670",
+    "shop": "convenience",
+    "source": "BAG",
+    "source:date": "2016-08-29",
+    "website": "https://www.jumbo.com/winkel/den-bosch/jumbo-den-bosch-visstraat",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 34045646,
+   "lat": 52.1515256,
+   "lon": 4.4886627,
+   "tags": {
+    "addr:city": "Leiden",
+    "addr:housenumber": "47",
+    "addr:postcode": "2313AE",
+    "addr:street": "Herenstraat",
+    "brand": "SPAR",
+    "brand:website": "https://www.spar.nl",
+    "brand:wikidata": "Q610492",
+    "name": "SPAR de Lange",
+    "opening_hours": "Mo,Tu,We,Sa 08:00-20:00; Th,Fr 08:00-21:00; Su 10:00-18:00",
+    "phone": "+31 71 5149771",
+    "shop": "supermarket",
+    "source": "BAG",
+    "source:date": "2014-03-24",
+    "source:opening_hours": "Website, checked 2023-04-24",
+    "website": "https://www.spar.nl/winkels/spar-de-lange-515/",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 512494821,
+   "lat": 52.1567926,
+   "lon": 5.3998784,
+   "tags": {
+    "addr:city": "Amersfoort",
+    "addr:housenumber": "47",
+    "addr:postcode": "3816BM",
+    "addr:street": "Hogeweg",
+    "branch": "Amersfoort",
+    "brand": "SPAR express",
+    "brand:website": "https://www.spar.nl/express/",
+    "brand:wikidata": "Q12321004",
+    "name": "SPAR express",
+    "opening_hours": "Mo-Sa 06:00-21:00; Su 07:00-21:00",
+    "operator": "EG Group",
+    "operator:wikidata": "Q30638435",
+    "phone": "+31 33 7981011",
+    "shop": "convenience",
+    "website": "https://www.spar.nl/winkels/spar-express-amersfoort-887/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 34045382,
+   "lat": 51.3198266,
+   "lon": 3.614472,
+   "tags": {
+    "addr:city": "IJzendijke",
+    "addr:country": "NL",
+    "addr:housenumber": "19",
+    "addr:postcode": "4515CA",
+    "addr:street": "Oranjestraat",
+    "brand": "PLUS",
+    "brand:website": "https://www.plus.nl",
+    "brand:wikidata": "Q1978981",
+    "brand:wikipedia": "nl:PLUS (Nederlandse supermarkt)",
+    "facebook": "https://www.facebook.com/pages/Supermarkt-Buysse/503405913052483",
+    "name": "PLUS Ruben",
+    "opening_hours": "Mo-Sa 08:00-20:00; Su 09:00-17:00",
+    "phone": "+31 117 302201",
+    "shop": "supermarket",
+    "source": "BAG",
+    "source:date": "2014-03-24",
+    "website": "https://www.plus.nl/supermarkten/ijzendijke_plus-ruben_899"
+   }
+  },
+  {
+   "type": "node",
+   "id": 34046263,
+   "lat": 52.381232,
+   "lon": 5.2507575,
+   "tags": {
+    "addr:city": "Almere",
+    "addr:housenumber": "100",
+    "addr:postcode": "1318KT",
+    "addr:street": "Rembrandtweg",
+    "air_conditioning": "yes",
+    "brand": "DekaMarkt",
+    "brand:wikidata": "Q2489350",
+    "brand:wikipedia": "nl:DekaMarkt",
+    "check_date": "2024-08-31",
+    "name": "DekaMarkt",
+    "opening_hours": "Mo-Sa 08:00-21:00; Su 09:00-19:00",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "phone": "+31 88 313 5610",
+    "shop": "supermarket",
+    "source": "local knowledge",
+    "website": "https://dekamarkt.nl"
+   }
+  },
+  {
+   "type": "way",
+   "id": 262756724,
+   "center": {
+    "lat": 51.8092719,
+    "lon": 4.999524
+   },
+   "tags": {
+    "addr:city": "Woudrichem",
+    "addr:housenumber": "137",
+    "addr:postcode": "4285DV",
+    "addr:street": "Postweide",
+    "brand": "Lidl",
+    "brand:website": "https://www.lidl.nl/",
+    "brand:wikidata": "Q151954",
+    "brand:wikipedia": "nl:Lidl",
+    "building": "apartments",
+    "name": "Lidl",
+    "opening_hours": "Mo-Th 08:00-20:00; Fr 08:00-21:00; Sa 08:00-20:00",
+    "operator": "Lidl Nederland GmbH",
+    "ref:bag": "0874100000008048",
+    "shop": "supermarket",
+    "source": "BAG",
+    "source:date": "2022-12-28",
+    "start_date": "2000",
+    "website": "https://www.lidl.nl/s/nl-NL/filialen/woudrichem/postweide-137/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11272980596,
+   "lat": 51.3169484,
+   "lon": 5.3570962,
+   "tags": {
+    "addr:city": "Bergeijk",
+    "addr:housenumber": "57",
+    "addr:postcode": "5571HC",
+    "addr:street": "Burgemeester Magneestraat",
+    "name": "Aldi Bergeijk",
+    "opening_hours": "Mo-Fr 08:00-20:00; Su 09:00-18:00",
+    "shop": "supermarket",
+    "source": "BAG",
+    "source:date": "2023-10-18"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2773764537,
+   "lat": 52.4590963,
+   "lon": 4.6164891,
+   "tags": {
+    "addr:city": "IJmuiden",
+    "addr:housenumber": "7",
+    "addr:postcode": "1972GA",
+    "addr:street": "Marktplein",
+    "name": "Food plus",
+    "opening_hours": "Mo 12:00-20:00; Tu-Sa 10:00-20:00; Su 12:00-18:00",
+    "shop": "supermarket",
+    "source": "BAG",
+    "source:date": "2014-03-24"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2844602717,
+   "lat": 51.5367047,
+   "lon": 5.0457627,
+   "tags": {
+    "addr:city": "Tilburg",
+    "addr:housenumber": "3",
+    "addr:postcode": "5032MG",
+    "addr:street": "Rosa Castellanosstraat",
+    "check_date": "2025-12-15",
+    "name": "Albert Heijn Pickup Point",
+    "shop": "supermarket",
+    "source": "BAG",
+    "source:date": "2014-05-01"
+   }
+  }
+ ]
+}

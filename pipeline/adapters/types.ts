@@ -55,6 +55,8 @@ export interface FetchResult<T> {
 export interface AdapterContext {
   http: Http;
   checkjebon: CheckjebonSource;
+  /** Map waarin een adapter tussenresultaten mag bewaren tussen verversingen. */
+  cacheDir: string;
   log(message: string): void;
 }
 

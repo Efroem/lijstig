@@ -1,0 +1,160 @@
+{
+ "data": {
+  "offers-currentOffers": [
+   {
+    "currentOffers": [
+     {
+      "offerId": 140255,
+      "headerText": "1 de Beste Aardappelen",
+      "packaging": "Zak 1 kilo.",
+      "offerPrice": 0.99,
+      "normalPrice": 1.19,
+      "textPriceSign": "ACTIE_\n ",
+      "startDate": "2026-11-04T00:00:00.000Z",
+      "endDate": "2026-11-10T23:59:00.000Z",
+      "disclaimerStartDate": "2026-11-04T00:00:00.000Z",
+      "disclaimerEndDate": "2026-11-10T00:00:00.000Z",
+      "products": [
+       {
+        "productId": 108146,
+        "offerPrice": 0.99,
+        "normalPrice": 1.09,
+        "productInformation": {
+         "productId": 108146,
+         "headerText": "1 de Beste Aardappelen kruimig",
+         "packaging": "1 kg",
+         "department": "Aardappelen, groente & fruit",
+         "webgroup": "Aardappelen",
+         "brand": "1 de Beste"
+        },
+        "productOffer": null
+       },
+       {
+        "productId": 108147,
+        "offerPrice": 0.99,
+        "normalPrice": 1.09,
+        "productInformation": {
+         "productId": 108147,
+         "headerText": "1 de Beste Aardappelen vastkokend",
+         "packaging": "1 kg",
+         "department": "Aardappelen, groente & fruit",
+         "webgroup": "Aardappelen",
+         "brand": "1 de Beste"
+        },
+        "productOffer": null
+       }
+      ]
+     },
+     {
+      "offerId": 140264,
+      "headerText": "Snack a Jacks mini's",
+      "packaging": "Zak 23 gram.",
+      "offerPrice": 0.49,
+      "normalPrice": 1.09,
+      "textPriceSign": "PROBEER_PRIJS",
+      "startDate": "2026-11-04T00:00:00.000Z",
+      "endDate": "2026-11-10T23:59:00.000Z",
+      "disclaimerStartDate": "2026-11-04T00:00:00.000Z",
+      "disclaimerEndDate": "2026-11-10T00:00:00.000Z",
+      "products": [
+       {
+        "productId": 95366,
+        "offerPrice": 0.49,
+        "normalPrice": 1.09,
+        "productInformation": {
+         "productId": 95366,
+         "headerText": "Snack a Jacks Cream & chives",
+         "packaging": "23 g",
+         "department": "Brood, beleg & koek",
+         "webgroup": "Beschuit & crackers",
+         "brand": "Snack a Jacks"
+        },
+        "productOffer": {
+         "textPriceSign": "PROBEER_PRIJS"
+        }
+       },
+       {
+        "productId": 125992,
+        "offerPrice": 0.49,
+        "normalPrice": 1.09,
+        "productInformation": {
+         "productId": 125992,
+         "headerText": "Snack a Jacks Minis sweet chili",
+         "packaging": "23 g",
+         "department": "Brood, beleg & koek",
+         "webgroup": "Beschuit & crackers",
+         "brand": "Snack a Jacks"
+        },
+        "productOffer": {
+         "textPriceSign": "PROBEER_PRIJS"
+        }
+       }
+      ]
+     },
+     {
+      "offerId": 140282,
+      "headerText": "Vivera",
+      "packaging": "Pak 2 stuks of 150 - 200 gram.",
+      "offerPrice": 1.89,
+      "normalPrice": 3.35,
+      "textPriceSign": "ACTIE_\n ",
+      "startDate": "2026-11-04T00:00:00.000Z",
+      "endDate": "2026-11-10T23:59:00.000Z",
+      "disclaimerStartDate": "2026-11-04T00:00:00.000Z",
+      "disclaimerEndDate": "2026-11-10T00:00:00.000Z",
+      "products": [
+       {
+        "productId": 4258,
+        "offerPrice": 1.89,
+        "normalPrice": 2.99,
+        "productInformation": {
+         "productId": 4258,
+         "headerText": "Vivera Kaasschnitzel 2 stuks",
+         "packaging": "150 g",
+         "department": "Vlees & vis",
+         "webgroup": "Vegetarisch",
+         "brand": "Vivera"
+        },
+        "productOffer": {
+         "textPriceSign": "ACTIE_\n "
+        }
+       },
+       {
+        "productId": 28154,
+        "offerPrice": 1.89,
+        "normalPrice": 3.09,
+        "productInformation": {
+         "productId": 28154,
+         "headerText": "Vivera Krokante kipschnitzel",
+         "packaging": "200 g",
+         "department": "Vlees & vis",
+         "webgroup": "Vegetarisch",
+         "brand": "Vivera"
+        },
+        "productOffer": {
+         "textPriceSign": "ACTIE_\n "
+        }
+       },
+       {
+        "productId": 120056,
+        "offerPrice": 1.89,
+        "normalPrice": 3.25,
+        "productInformation": {
+         "productId": 120056,
+         "headerText": "Vivera Kruimgehakt",
+         "packaging": "200 g",
+         "department": "Vlees & vis",
+         "webgroup": "Vegetarisch",
+         "brand": "Vivera"
+        },
+        "productOffer": {
+         "textPriceSign": "ACTIE_\n "
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

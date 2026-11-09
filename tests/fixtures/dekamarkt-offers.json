@@ -1,0 +1,254 @@
+{
+ "data": {
+  "offers-overview-/aanbiedingen": [
+   [
+    {
+     "offerId": 138067,
+     "headerText": "Vivera Vleesvervangers",
+     "packaging": "",
+     "offerPrice": 4.49,
+     "normalPrice": 6.3,
+     "textPriceSign": "2 voor 4,49",
+     "subText": "",
+     "startDate": "2026-11-03T00:00:00.000Z",
+     "endDate": "2026-11-10T00:00:00.000Z",
+     "disclaimerStartDate": "2026-11-03T00:00:00.000Z",
+     "disclaimerEndDate": "2026-11-09T00:00:00.000Z",
+     "products": [
+      {
+       "productId": 51040,
+       "normalPrice": 3.35,
+       "offerPrice": 3.35,
+       "isSingleUsePlastic": false,
+       "startDate": "2026-11-02T00:00:00.000+01:00",
+       "endDate": "2026-11-09T23:59:59.000+01:00",
+       "productOffer": {
+        "textPriceSign": "2 voor 4,49"
+       },
+       "productInformation": {
+        "productId": 51040,
+        "headerText": "Vivera Shoarma",
+        "packaging": "175 g",
+        "department": "Vlees & vis",
+        "webgroup": "Vegetarisch",
+        "brand": "Vivera"
+       }
+      },
+      {
+       "productId": 99716,
+       "normalPrice": 3.85,
+       "offerPrice": 3.85,
+       "isSingleUsePlastic": false,
+       "startDate": "2026-11-02T00:00:00.000+01:00",
+       "endDate": "2026-11-09T23:59:59.000+01:00",
+       "productOffer": {
+        "textPriceSign": "2 voor 4,49"
+       },
+       "productInformation": {
+        "productId": 99716,
+        "headerText": "Vivera Chickenburger crispy 2 st.",
+        "packaging": "200 g",
+        "department": "Vlees & vis",
+        "webgroup": "Vegetarisch",
+        "brand": "Vivera"
+       }
+      }
+     ]
+    },
+    {
+     "offerId": 138082,
+     "headerText": "Daily Chef Verse Pasta",
+     "packaging": "bijv. 2 pakken girasoli kaas",
+     "offerPrice": 2.45,
+     "normalPrice": 4.9,
+     "textPriceSign": "1+1 GRATIS",
+     "subText": "M.u.v. luxe varianten. Pak 250 - 400 gram. Van € 2.45 tot € 2.95. .",
+     "startDate": "2026-11-03T00:00:00.000Z",
+     "endDate": "2026-11-10T00:00:00.000Z",
+     "disclaimerStartDate": "2026-11-03T00:00:00.000Z",
+     "disclaimerEndDate": "2026-11-09T00:00:00.000Z",
+     "products": [
+      {
+       "productId": 63095,
+       "normalPrice": 2.45,
+       "offerPrice": 2.45,
+       "isSingleUsePlastic": false,
+       "startDate": "2026-11-02T00:00:00.000+01:00",
+       "endDate": "2026-11-09T23:59:59.000+01:00",
+       "productOffer": {
+        "textPriceSign": "1+1 GRATIS"
+       },
+       "productInformation": {
+        "productId": 63095,
+        "headerText": "Daily Chef Ravioli kaas",
+        "packaging": "250 g",
+        "department": "Maaltijden, salades & tapas",
+        "webgroup": "Verse maaltijden",
+        "brand": "Daily Chef"
+       }
+      },
+      {
+       "productId": 63614,
+       "normalPrice": 2.45,
+       "offerPrice": 2.45,
+       "isSingleUsePlastic": false,
+       "startDate": "2026-11-02T00:00:00.000+01:00",
+       "endDate": "2026-11-09T23:59:59.000+01:00",
+       "productOffer": {
+        "textPriceSign": "1+1 GRATIS"
+       },
+       "productInformation": {
+        "productId": 63614,
+        "headerText": "Daily Chef Spaghetti",
+        "packaging": "250 g",
+        "department": "Maaltijden, salades & tapas",
+        "webgroup": "Verse maaltijden",
+        "brand": "Daily Chef"
+       }
+      }
+     ]
+    },
+    {
+     "offerId": 138057,
+     "headerText": "Bio+ Bieten of Uien",
+     "packaging": "",
+     "offerPrice": 0.99,
+     "normalPrice": 1.29,
+     "textPriceSign": "per stuk 0,99",
+     "subText": "Pak 500 gram of net 750 gram.",
+     "startDate": "2026-11-03T00:00:00.000Z",
+     "endDate": "2026-11-10T00:00:00.000Z",
+     "disclaimerStartDate": "2026-11-03T00:00:00.000Z",
+     "disclaimerEndDate": "2026-11-09T00:00:00.000Z",
+     "products": [
+      {
+       "productId": 9,
+       "normalPrice": 1.39,
+       "offerPrice": 0.99,
+       "isSingleUsePlastic": false,
+       "startDate": "2026-11-02T00:00:00.000+01:00",
+       "endDate": "2026-11-09T23:59:59.000+01:00",
+       "productOffer": {
+        "textPriceSign": "per stuk 0,99"
+       },
+       "productInformation": {
+        "productId": 9,
+        "headerText": "Bio+ Biologische rode bieten gekookt",
+        "packaging": "500 g",
+        "department": "Aardappelen, groente & fruit",
+        "webgroup": "Groente",
+        "brand": "Bio+"
+       }
+      },
+      {
+       "productId": 4540,
+       "normalPrice": 1.29,
+       "offerPrice": 0.99,
+       "isSingleUsePlastic": false,
+       "startDate": "2026-11-02T00:00:00.000+01:00",
+       "endDate": "2026-11-09T23:59:59.000+01:00",
+       "productOffer": {
+        "textPriceSign": "per stuk 0,99"
+       },
+       "productInformation": {
+        "productId": 4540,
+        "headerText": "Bio+ Biologische uien",
+        "packaging": "750 g",
+        "department": "Aardappelen, groente & fruit",
+        "webgroup": "Groente",
+        "brand": "Bio+"
+       }
+      }
+     ]
+    },
+    {
+     "offerId": 138104,
+     "headerText": "Affligem, Brand , Texels of Desperados Speciaalbier",
+     "packaging": "bijv. 6-pack à fles 30 cl brand dubbelbock",
+     "offerPrice": 5.49,
+     "normalPrice": 7.32,
+     "textPriceSign": "25% KORTING",
+     "subText": "Fles 30 of 33 cl of blik 33 cl. Van € 1.47 tot € 7.99.",
+     "startDate": "2026-11-03T00:00:00.000Z",
+     "endDate": "2026-11-10T00:00:00.000Z",
+     "disclaimerStartDate": "2026-11-03T00:00:00.000Z",
+     "disclaimerEndDate": "2026-11-09T00:00:00.000Z",
+     "products": [
+      {
+       "productId": 66666,
+       "normalPrice": 8.49,
+       "offerPrice": 8.49,
+       "isSingleUsePlastic": false,
+       "startDate": "2026-11-02T00:00:00.000+01:00",
+       "endDate": "2026-11-09T23:59:59.000+01:00",
+       "productOffer": {
+        "textPriceSign": "25% KORTING"
+       },
+       "productInformation": {
+        "productId": 66666,
+        "headerText": "Affligem Blond",
+        "packaging": "6 x 300 ml",
+        "department": "Dranken, sap, koffie & thee",
+        "webgroup": "Bier",
+        "brand": "Affligem"
+       }
+      },
+      {
+       "productId": 103606,
+       "normalPrice": 9.18,
+       "offerPrice": 9.18,
+       "isSingleUsePlastic": false,
+       "startDate": "2026-11-02T00:00:00.000+01:00",
+       "endDate": "2026-11-09T23:59:59.000+01:00",
+       "productOffer": {
+        "textPriceSign": "25% KORTING"
+       },
+       "productInformation": {
+        "productId": 103606,
+        "headerText": "Texels Skuumkoppe 0.0% 6x300ml",
+        "packaging": "1,8 liter",
+        "department": "Dranken, sap, koffie & thee",
+        "webgroup": "Bier",
+        "brand": "Texels"
+       }
+      }
+     ]
+    },
+    {
+     "offerId": 138047,
+     "headerText": "Hollandse Stamppot Aardappelen",
+     "packaging": "",
+     "offerPrice": 1.59,
+     "normalPrice": 1.99,
+     "textPriceSign": "1.5 kilo 1,59",
+     "subText": "Per zak.",
+     "startDate": "2026-11-03T00:00:00.000Z",
+     "endDate": "2026-11-10T00:00:00.000Z",
+     "disclaimerStartDate": "2026-11-03T00:00:00.000Z",
+     "disclaimerEndDate": "2026-11-09T00:00:00.000Z",
+     "products": [
+      {
+       "productId": 12910,
+       "normalPrice": 1.99,
+       "offerPrice": 1.59,
+       "isSingleUsePlastic": false,
+       "startDate": "2026-11-02T00:00:00.000+01:00",
+       "endDate": "2026-11-09T23:59:59.000+01:00",
+       "productOffer": {
+        "textPriceSign": "1.5 kilo 1,59"
+       },
+       "productInformation": {
+        "productId": 12910,
+        "headerText": "Poldergoud Stamppotaardappelen zeer kruimig",
+        "packaging": "1,5 kg",
+        "department": "Aardappelen, groente & fruit",
+        "webgroup": "Aardappelen",
+        "brand": "Poldergoud"
+       }
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

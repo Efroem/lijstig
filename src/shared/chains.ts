@@ -36,7 +36,7 @@ export const CHAINS: Record<ChainId, ChainInfo> = {
   dirk: { id: 'dirk', name: 'Dirk', short: 'Dirk', color: '#E30613', onColor: '#ffffff', offerWeekStartsOn: 3, offerName: 'weekaanbiedingen' },
   hoogvliet: { id: 'hoogvliet', name: 'Hoogvliet', short: 'Hoogvliet', color: '#005CA9', onColor: '#ffffff', offerWeekStartsOn: 3, offerName: 'weekaanbiedingen' },
   vomar: { id: 'vomar', name: 'Vomar', short: 'Vomar', color: '#E2001A', onColor: '#ffffff', offerWeekStartsOn: 0, offerName: 'weekaanbiedingen' },
-  dekamarkt: { id: 'dekamarkt', name: 'DekaMarkt', short: 'Deka', color: '#D7141A', onColor: '#ffffff', offerWeekStartsOn: 0, offerName: 'weekaanbiedingen' },
+  dekamarkt: { id: 'dekamarkt', name: 'DekaMarkt', short: 'Deka', color: '#D7141A', onColor: '#ffffff', offerWeekStartsOn: 2, offerName: 'weekaanbiedingen' },
   spar: { id: 'spar', name: 'Spar', short: 'Spar', color: '#00843D', onColor: '#ffffff', offerWeekStartsOn: 4, offerName: 'weekaanbiedingen' },
 };
 

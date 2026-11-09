@@ -75,7 +75,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
     loadStores().then(setStores).catch(() => setStores(null));
   }, []);
 
-  const offerIndex = useMemo(() => buildOfferIndex(offers, today), [offers, today]);
+  // Acties met app of klantenkaart tellen alleen mee als de gebruiker dat wil.
+  const offerIndex = useMemo(
+    () => buildOfferIndex(state.useCards ? offers : offers.filter((offer) => !offer.requiresCard), today),
+    [offers, today, state.useCards],
+  );
 
   const inRange = useMemo(
     () => (stores && state.place ? storesWithin(stores.stores, state.place, state.radiusKm) : []),

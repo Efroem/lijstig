@@ -1,0 +1,83 @@
+{
+ "data": {
+  "promotion-detail:3023487": {
+   "promotion": {
+    "active": true,
+    "hidden": false,
+    "id": "3023487",
+    "uuid": "GbYKY7OX1IoAAAGhF7r4HVss",
+    "title": "Pitloze witte druiven",
+    "subtitle": "Bak 500 gram",
+    "disclaimer": null,
+    "group": "Week",
+    "end": {
+     "iso": "2026-11-10T23:59:59+01:00",
+     "__typename": "PromotionDateTime"
+    },
+    "start": {
+     "iso": "2026-11-04T00:01:00+01:00",
+     "__typename": "PromotionDateTime"
+    },
+    "isKiesAndMix": false,
+    "isSponsored": false,
+    "url": "/aanbiedingen/pitloze-witte-druiven/3023487",
+    "offlineText": null,
+    "tags": [
+     {
+      "text": "2 voor 3,99",
+      "inverse": false,
+      "__typename": "PromotionTag"
+     }
+    ],
+    "volumeDiscounts": [],
+    "__typename": "Promotion",
+    "products": [
+     {
+      "id": "306009BAK",
+      "sku": "306009BAK",
+      "brand": "Jumbo",
+      "category": "Aardappelen, groente en fruit",
+      "subtitle": "500 G",
+      "title": "Jumbo Pitloze Druiven Wit 500 g",
+      "dataProcessingRestricted": false,
+      "link": "/producten/jumbo-pitloze-druiven-wit-500-g-306009BAK",
+      "retailSet": false,
+      "price": {
+       "price": 259,
+       "promoPrice": null,
+       "pricePerUnit": {
+        "price": 518,
+        "unit": "kg",
+        "__typename": "PricePerUnit"
+       },
+       "__typename": "Price"
+      },
+      "promotions": [
+       {
+        "group": "Week",
+        "id": "3023487",
+        "title": "Pitloze witte druiven",
+        "tags": [
+         {
+          "text": "2 voor 3,99",
+          "inverse": false,
+          "__typename": "PromotionTag"
+         }
+        ],
+        "isKiesAndMix": false,
+        "maxPromotionQuantity": 6,
+        "__typename": "Promotion"
+       }
+      ],
+      "isSponsored": false,
+      "list": {
+       "isInCustomerList": false,
+       "__typename": "ProductListDetails"
+      },
+      "__typename": "Product"
+     }
+    ]
+   }
+  }
+ }
+}

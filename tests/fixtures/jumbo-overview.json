@@ -1,0 +1,228 @@
+{
+ "data": {
+  "nuTab": {
+   "activeTab": {
+    "runtimes": [
+     {
+      "sections": [
+       {
+        "promotions": [
+         {
+          "active": true,
+          "hidden": false,
+          "id": "3023487",
+          "uuid": "GbYKY7OX1IoAAAGhF7r4HVss",
+          "title": "Pitloze witte druiven",
+          "subtitle": "Bak 500 gram",
+          "disclaimer": null,
+          "group": "Week",
+          "end": {
+           "iso": "2026-11-10T23:59:59+01:00",
+           "__typename": "PromotionDateTime"
+          },
+          "start": {
+           "iso": "2026-11-04T00:01:00+01:00",
+           "__typename": "PromotionDateTime"
+          },
+          "isKiesAndMix": false,
+          "isSponsored": false,
+          "url": "/aanbiedingen/pitloze-witte-druiven/3023487",
+          "offlineText": null,
+          "tags": [
+           {
+            "text": "2 voor 3,99",
+            "inverse": false,
+            "__typename": "PromotionTag"
+           }
+          ],
+          "volumeDiscounts": [],
+          "dataProcessingRestricted": false,
+          "__typename": "Promotion",
+          "isHeavy": false
+         },
+         {
+          "active": true,
+          "hidden": false,
+          "id": "3021914",
+          "uuid": "Gn8KY7Xqp7IAAAGgtsaY_onn",
+          "title": "Alle Nalys",
+          "subtitle": null,
+          "disclaimer": null,
+          "group": "Week",
+          "end": {
+           "iso": "2026-11-10T23:59:59+01:00",
+           "__typename": "PromotionDateTime"
+          },
+          "start": {
+           "iso": "2026-11-04T00:01:00+01:00",
+           "__typename": "PromotionDateTime"
+          },
+          "isKiesAndMix": false,
+          "isSponsored": false,
+          "url": "/aanbiedingen/alle-nalys/3021914",
+          "offlineText": null,
+          "tags": [
+           {
+            "text": "1+1 gratis",
+            "inverse": false,
+            "__typename": "PromotionTag"
+           }
+          ],
+          "volumeDiscounts": [],
+          "dataProcessingRestricted": false,
+          "__typename": "Promotion"
+         },
+         {
+          "active": true,
+          "hidden": false,
+          "id": "3021942",
+          "uuid": "ZsMKY7XqQnUAAAGg_WaY_onM",
+          "title": "Alle Jumbo's Koffiebonen",
+          "subtitle": null,
+          "disclaimer": null,
+          "group": "Week",
+          "end": {
+           "iso": "2026-11-10T23:59:59+01:00",
+           "__typename": "PromotionDateTime"
+          },
+          "start": {
+           "iso": "2026-11-04T00:01:00+01:00",
+           "__typename": "PromotionDateTime"
+          },
+          "isKiesAndMix": false,
+          "isSponsored": false,
+          "url": "/aanbiedingen/alle-jumbos-koffiebonen/3021942",
+          "offlineText": null,
+          "tags": [
+           {
+            "text": "2e halve prijs",
+            "inverse": false,
+            "__typename": "PromotionTag"
+           }
+          ],
+          "volumeDiscounts": [],
+          "dataProcessingRestricted": false,
+          "__typename": "Promotion"
+         },
+         {
+          "active": true,
+          "hidden": false,
+          "id": "wa45_spellen",
+          "uuid": "XKoKY7WQQ60AAAGhq9O3ooZl",
+          "title": "Samen spellen spelen",
+          "subtitle": "Kies bij aankoop vanaf 50 euro bij je online boodschappen één spel naar keuze met 50% korting",
+          "disclaimer": null,
+          "group": "Week",
+          "end": {
+           "iso": "2027-01-05T23:59:00+01:00",
+           "__typename": "PromotionDateTime"
+          },
+          "start": {
+           "iso": "2026-11-04T00:01:00+01:00",
+           "__typename": "PromotionDateTime"
+          },
+          "isKiesAndMix": false,
+          "isSponsored": false,
+          "url": "/aanbiedingen/samen-spellen-spelen/wa45_spellen",
+          "offlineText": null,
+          "tags": [
+           {
+            "text": "50% korting",
+            "inverse": false,
+            "__typename": "PromotionTag"
+           },
+           {
+            "text": "Online spellen spelen",
+            "inverse": true,
+            "__typename": "PromotionTag"
+           }
+          ],
+          "volumeDiscounts": [],
+          "dataProcessingRestricted": false,
+          "__typename": "Promotion"
+         },
+         {
+          "active": true,
+          "hidden": false,
+          "id": "3023866",
+          "uuid": "VhwKY7OXtlsAAAGhlwHufntm",
+          "title": "Campina, Optimel en Vifit",
+          "subtitle": "Diverse soorten",
+          "disclaimer": null,
+          "group": "Seizoen",
+          "end": {
+           "iso": "2026-12-01T23:59:59+01:00",
+           "__typename": "PromotionDateTime"
+          },
+          "start": {
+           "iso": "2026-11-04T00:01:00+01:00",
+           "__typename": "PromotionDateTime"
+          },
+          "isKiesAndMix": false,
+          "isSponsored": false,
+          "url": "/aanbiedingen/campina-optimel-en-vifit/3023866",
+          "offlineText": null,
+          "tags": [
+           {
+            "text": "10% korting",
+            "inverse": false,
+            "__typename": "PromotionTag"
+           },
+           {
+            "text": "Alleen online",
+            "inverse": true,
+            "__typename": "PromotionTag"
+           }
+          ],
+          "volumeDiscounts": [],
+          "dataProcessingRestricted": false,
+          "__typename": "Promotion",
+          "isHeavy": false
+         },
+         {
+          "active": true,
+          "hidden": false,
+          "id": "3023790",
+          "uuid": "h78KY7WQYVAAAAGhV8g0AX1F",
+          "title": "Alle Kanzi appels",
+          "subtitle": "los",
+          "disclaimer": null,
+          "group": "Week",
+          "end": {
+           "iso": "2026-11-17T23:59:00+01:00",
+           "__typename": "PromotionDateTime"
+          },
+          "start": {
+           "iso": "2026-11-11T00:01:00+01:00",
+           "__typename": "PromotionDateTime"
+          },
+          "isKiesAndMix": false,
+          "isSponsored": false,
+          "url": "/aanbiedingen/alle-kanzi-appels/3023790",
+          "offlineText": null,
+          "tags": [
+           {
+            "text": "2,49 per kilo",
+            "inverse": false,
+            "__typename": "PromotionTag"
+           },
+           {
+            "text": "Alleen in de winkel",
+            "inverse": true,
+            "__typename": "PromotionTag"
+           }
+          ],
+          "volumeDiscounts": [],
+          "dataProcessingRestricted": false,
+          "__typename": "Promotion",
+          "isHeavy": false
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

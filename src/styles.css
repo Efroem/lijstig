@@ -1394,6 +1394,19 @@ s {
   opacity: 0.6;
 }
 
+.setting {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 4px 14px;
+  cursor: pointer;
+}
+
+.setting > span {
+  display: grid;
+  gap: 1px;
+}
+
 .chain-data {
   flex-basis: 100%;
   display: grid;

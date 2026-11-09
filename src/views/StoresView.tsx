@@ -271,6 +271,13 @@ export function StoresView() {
           <ChainRow key={chain} chain={chain} />
         ))}
       </ul>
+      <label className="setting">
+        <input type="checkbox" className="check" checked={state.useCards} onChange={(event) => dispatch({ type: 'setUseCards', value: event.target.checked })} />
+        <span>
+          Acties met app of klantenkaart meerekenen
+          <span className="chain-range">Bijvoorbeeld de Lidl Plus-prijs. Zulke acties zijn in de lijst gemarkeerd.</span>
+        </span>
+      </label>
       <p className="muted small">
         Kleine formules met eigen prijzen (AH to go, SPAR express, SPAR city, SPAR university) en afhaalpunten tellen niet als filiaal.
       </p>

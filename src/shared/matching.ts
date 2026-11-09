@@ -20,6 +20,8 @@ const HOUSE_BRANDS = new Set([
   'milbona', 'milsani', 'huismerk',
 ]);
 
+const SHORT_HEADS = new Set(['ei', 'ui']);
+
 export type ProductIndex = Pick<Product, 'tokens' | 'joined'>;
 
 /** Bouwt de zoekindex voor een productnaam. */
@@ -73,8 +75,10 @@ function tokenScore(query: string, token: string, prefixCounts: boolean): number
     if (token.endsWith(query)) return 0.8;
     if (token.startsWith(query)) return prefixCounts ? 0.92 : 0.6;
     if (query.length >= 4 && token.includes(query)) return 0.4;
-  } else if (prefixCounts && token.startsWith(query)) {
-    return 0.8;
+  } else {
+    // Korte kernwoorden die vaak achter in een samenstelling staan: "scharrelei", "zilverui".
+    if (SHORT_HEADS.has(query) && token.endsWith(query)) return 0.8;
+    if (prefixCounts && token.startsWith(query)) return 0.8;
   }
   return 0;
 }
