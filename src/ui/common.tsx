@@ -1,0 +1,104 @@
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { CHAINS, type ChainId } from '../shared/chains';
+import type { SourceRef } from '../shared/types';
+import { ageInDays, formatDayTime, shortSourceLabel, sourceCaption, sourceTime } from './format';
+import { CloseIcon, MinusIcon, PlusIcon } from './icons';
+
+export function ChainBadge({ chain, short = false }: { chain: ChainId; short?: boolean }) {
+  const info = CHAINS[chain];
+  return (
+    <span className="chain" style={{ '--chain': info.color } as CSSProperties}>
+      <i className="chain-dot" />
+      {short ? info.short : info.name}
+    </span>
+  );
+}
+
+export function ChainDot({ chain }: { chain: ChainId }) {
+  return <i className="chain-dot" style={{ '--chain': CHAINS[chain].color } as CSSProperties} title={CHAINS[chain].name} />;
+}
+
+export function Stepper({ value, min = 1, max = 99, onChange, label }: { value: number; min?: number; max?: number; onChange: (value: number) => void; label: string }) {
+  return (
+    <div className="stepper" role="group" aria-label={label}>
+      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label="Eén minder">
+        <MinusIcon size={16} />
+      </button>
+      <output aria-live="polite">{value}</output>
+      <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="Eén meer">
+        <PlusIcon size={16} />
+      </button>
+    </div>
+  );
+}
+
+/** Bron en datum bij een prijs. Wordt oranje als de prijs ouder is dan drie dagen. */
+export function SourceTag({ source, prefix }: { source: SourceRef; prefix?: string }) {
+  const old = ageInDays(source) > 3;
+  const time = sourceTime(source);
+  return (
+    <span className={old ? 'source source-old' : 'source'} title={`Bron: ${source.label}${time ? `, bijgewerkt ${formatDayTime(time)}` : ''}`}>
+      {prefix}
+      {sourceCaption(source)}
+      {old ? ' (verouderd)' : ''}
+    </span>
+  );
+}
+
+export function SourceLine({ source, lead }: { source: SourceRef; lead: string }) {
+  const time = sourceTime(source);
+  return (
+    <span className="source">
+      {lead}{' '}
+      {source.url ? (
+        <a href={source.url} target="_blank" rel="noreferrer">
+          {shortSourceLabel(source)}
+        </a>
+      ) : (
+        shortSourceLabel(source)
+      )}
+      {time ? `, bijgewerkt ${formatDayTime(time)}` : ''}
+    </span>
+  );
+}
+
+/** Venster dat op mobiel van onderen inschuift en op desktop in het midden staat. */
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    ref.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.classList.add('no-scroll');
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.classList.remove('no-scroll');
+      previous?.focus();
+    };
+  }, [onClose]);
+  return (
+    <div className="sheet-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
+        <header className="sheet-head">
+          <h2>{title}</h2>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Sluiten">
+            <CloseIcon />
+          </button>
+        </header>
+        <div className="sheet-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="empty">
+      <h3>{title}</h3>
+      {children}
+    </div>
+  );
+}

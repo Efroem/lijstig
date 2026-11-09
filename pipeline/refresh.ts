@@ -1,0 +1,197 @@
+/** Ververst de prijscache: per keten en onderdeel, onafhankelijk van elkaar. */
+
+import { join } from 'node:path';
+import { CHAIN_IDS, CHAINS, type ChainId } from '../src/shared/chains.ts';
+import { parseQuantity } from '../src/shared/units.ts';
+import { ADAPTERS } from './adapters/index.ts';
+import { isUnavailable, type AdapterContext, type Dataset, type FetchResult, type OfferRow, type ProductRow, type Unavailable } from './adapters/types.ts';
+import { Db, type DatasetKind, type DatasetState } from './db.ts';
+import { exportData } from './export.ts';
+import { Http } from './http.ts';
+import { CheckjebonSource } from './sources/checkjebon.ts';
+import { fetchStores } from './stores/overpass.ts';
+
+const HOUR = 3_600_000;
+/** Na zoveel uur geldt data als verlopen en wordt die opnieuw opgehaald. */
+const MAX_AGE_HOURS: Record<DatasetKind, number> = { products: 20, offers: 20, stores: 24 * 7 };
+
+const KIND_LABEL: Record<DatasetKind, string> = { products: 'assortiment', offers: 'aanbiedingen', stores: 'filialen' };
+
+export interface RefreshOptions {
+  dataDir: string;
+  outDir: string;
+  chains?: ChainId[];
+  kinds?: DatasetKind[];
+  /** Ook verversen als de data nog vers is. */
+  force?: boolean;
+  log?: (message: string) => void;
+  now?: Date;
+}
+
+export interface RefreshOutcome {
+  chain: string;
+  kind: DatasetKind;
+  status: 'ververst' | 'vers' | 'mislukt' | 'geen bron';
+  count?: number;
+  error?: string;
+}
+
+function localDay(date: Date): { date: string; weekday: number } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Amsterdam',
+    weekday: 'short',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+  return { date: `${get('year')}-${get('month')}-${get('day')}`, weekday };
+}
+
+/**
+ * Moet dit onderdeel nu ververst worden? Aanbiedingen worden altijd opnieuw opgehaald op de
+ * dag dat de actieweek van de keten ingaat, ook als de vorige verversing nog geen 20 uur oud is.
+ */
+export function isDue(kind: DatasetKind, lastFetchedAt: string | null, now: Date, offerWeekStartsOn?: number): boolean {
+  if (!lastFetchedAt) return true;
+  const last = new Date(lastFetchedAt);
+  if (now.getTime() - last.getTime() >= MAX_AGE_HOURS[kind] * HOUR) return true;
+  if (kind === 'offers' && offerWeekStartsOn !== undefined) {
+    const today = localDay(now);
+    if (today.weekday === offerWeekStartsOn && localDay(last).date !== today.date) return true;
+  }
+  return false;
+}
+
+function cleanText(text: string | null | undefined): string {
+  return (text ?? '').replace(/\s+/g, ' ').trim();
+}
+
+export function prepareProducts(rows: readonly ProductRow[]) {
+  const seen = new Set<string>();
+  const out = [];
+  for (const row of rows) {
+    const name = cleanText(row.name);
+    if (!name || !row.id || seen.has(row.id)) continue;
+    if (!Number.isFinite(row.price) || row.price <= 0 || row.price > 10_000) continue;
+    seen.add(row.id);
+    const sizeText = cleanText(row.sizeText);
+    const quantity = row.quantity ?? parseQuantity(sizeText, name);
+    out.push({
+      id: row.id,
+      name,
+      brand: cleanText(row.brand) || null,
+      sizeText,
+      amount: quantity?.amount ?? null,
+      kind: quantity?.kind ?? null,
+      price: Math.round(row.price * 100) / 100,
+      link: row.link ?? null,
+      ean: row.ean ?? null,
+    });
+  }
+  return out;
+}
+
+export function prepareOffers(rows: readonly OfferRow[]) {
+  const seen = new Set<string>();
+  const out = [];
+  for (const row of rows) {
+    const title = cleanText(row.title);
+    if (!row.id || !title || seen.has(row.id)) continue;
+    seen.add(row.id);
+    out.push({
+      ...row,
+      title,
+      description: cleanText(row.description),
+      label: cleanText(row.label),
+      products: row.products.map((p) => ({ ...p, name: cleanText(p.name), sizeText: cleanText(p.sizeText) })),
+    });
+  }
+  return out;
+}
+
+export async function refresh(options: RefreshOptions): Promise<RefreshOutcome[]> {
+  const log = options.log ?? (() => {});
+  const now = options.now ?? new Date();
+  const kinds = options.kinds ?? ['products', 'offers', 'stores'];
+  const chains = options.chains ?? [...CHAIN_IDS];
+  const db = new Db(join(options.dataDir, 'cache.sqlite'));
+  const http = new Http();
+  const context: AdapterContext = {
+    http,
+    checkjebon: new CheckjebonSource(http, join(options.dataDir, 'checkjebon-supermarkets.json')),
+    log,
+  };
+  const outcomes: RefreshOutcome[] = [];
+
+  /** Draait één onderdeel; een fout hier raakt geen ander onderdeel en laat de oude data staan. */
+  const run = async <T>(
+    chain: ChainId | '*',
+    kind: DatasetKind,
+    dataset: Dataset<T> | Unavailable | undefined,
+    store: (result: FetchResult<T>, fetchedAt: string, state: DatasetState | null) => number,
+  ): Promise<void> => {
+    const name = chain === '*' ? 'Filialen' : `${CHAINS[chain].name} ${KIND_LABEL[kind]}`;
+    if (!dataset || isUnavailable(dataset)) {
+      outcomes.push({ chain, kind, status: 'geen bron' });
+      return;
+    }
+    const state = db.dataset(chain, kind);
+    const weekStart = chain === '*' ? undefined : CHAINS[chain].offerWeekStartsOn;
+    if (!options.force && state?.ok && !isDue(kind, state.source?.fetchedAt ?? null, now, weekStart)) {
+      outcomes.push({ chain, kind, status: 'vers', count: state.count });
+      return;
+    }
+    const fetchedAt = new Date().toISOString();
+    try {
+      const count = store(await dataset.fetch(context), fetchedAt, state);
+      outcomes.push({ chain, kind, status: 'ververst', count });
+      log(`✓ ${name}: ${count}`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      db.markFailed(chain, kind, message, fetchedAt);
+      outcomes.push({ chain, kind, status: 'mislukt', error: message });
+      log(`✗ ${name}: ${message}`);
+    }
+  };
+
+  // Ketens lopen naast elkaar (andere hosts); binnen een keten eerst assortiment, dan acties.
+  const tasks: Promise<void>[] = chains.map(async (chain) => {
+    const adapter = ADAPTERS[chain];
+    if (kinds.includes('products')) {
+      await run(chain, 'products', adapter?.products, (result, fetchedAt, state) => {
+        const rows = prepareProducts(result.rows);
+        if (rows.length === 0) throw new Error('Bron gaf geen producten');
+        // Een bron die ineens de helft kwijt is, is waarschijnlijk stuk: oude data laten staan.
+        if (!options.force && state && state.count > 100 && rows.length < state.count * 0.5) {
+          throw new Error(`Bron gaf ${rows.length} producten, eerder ${state.count}; de oude data blijft staan`);
+        }
+        db.replaceProducts(chain, rows, result.source, fetchedAt, result.urlPrefix ?? null);
+        return rows.length;
+      });
+    }
+    if (kinds.includes('offers')) {
+      await run(chain, 'offers', adapter?.offers, (result, fetchedAt) => {
+        const rows = prepareOffers(result.rows);
+        db.replaceOffers(chain, rows, result.source, fetchedAt);
+        return rows.length;
+      });
+    }
+  });
+  if (kinds.includes('stores')) {
+    tasks.push(
+      run('*', 'stores', { fetch: () => fetchStores(http, log) }, (result, fetchedAt) => {
+        if (result.rows.length < 1000) throw new Error(`Overpass gaf maar ${result.rows.length} filialen`);
+        db.replaceStores(result.rows, result.source, fetchedAt);
+        return result.rows.length;
+      }),
+    );
+  }
+  await Promise.all(tasks);
+
+  exportData(db, options.outDir, now);
+  db.close();
+  log(`Klaar: ${http.requestCount} verzoeken, data staat in ${options.outDir}`);
+  return outcomes;
+}

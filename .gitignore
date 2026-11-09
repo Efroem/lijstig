@@ -1,0 +1,9 @@
+node_modules/
+dist/
+# Gegenereerde data: wordt opgebouwd door `npm run data:refresh`
+data/
+public/data/
+*.log
+.DS_Store
+.vite/
+coverage/
