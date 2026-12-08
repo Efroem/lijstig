@@ -75,7 +75,9 @@ describe('scoreProduct', () => {
 
   it('verkiest het product zelf boven een product met die smaak', () => {
     expect(score('bananen', 'AH Bananen')).toBeGreaterThan(score('bananen', 'Danoontje Knijpyoghurt banaan') + 0.1);
-    expect(score('halfvolle melk', 'Milbona Halfvolle melk')).toBeGreaterThan(score('halfvolle melk', 'Halfvolle choco melk') + 0.06);
+    expect(score('halfvolle melk', 'Milbona Halfvolle melk')).toBeGreaterThan(score('halfvolle melk', 'Halfvolle choco melk') + 0.15);
+    // Een smaak die de gebruiker zelf noemt, is geen bezwaar.
+    expect(score('choco melk', 'Halfvolle choco melk')).toBeGreaterThan(0.85);
   });
 
   it('vindt korte kernwoorden achter in een samenstelling', () => {

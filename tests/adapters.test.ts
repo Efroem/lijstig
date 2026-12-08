@@ -83,6 +83,23 @@ describe('Dirk en DekaMarkt', () => {
     expect(trial.mechanism).toEqual({ type: 'price', price: 0.49 });
   });
 
+  it('leest ook het nieuwe formaat van Dirk (december 2026)', () => {
+    const rows = mapDetailresultOffers(json('dirk-offers-2026-12.json'), 'https://www.dirk.nl/aanbiedingen');
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toMatchObject({
+      title: 'Bistro minikrieltjes',
+      description: 'Zak 700 gram.',
+      label: '',
+      mechanism: { type: 'price', price: 0.99 },
+      validFrom: '2026-12-02',
+      validUntil: '2026-12-08',
+    });
+    expect(rows[0].products[0]).toEqual({ productId: '113449', name: '1 de Beste Bistro minikrieltjes', sizeText: '700 g', regularPrice: 1.35, promoPrice: 0.99 });
+    expect(rows[1].label).toBe('STUNTPRIJS');
+    // "500 GRAM" is alleen een hoeveelheid, geen actietekst.
+    expect(rows[2].label).toBe('');
+  });
+
   it('herkent meerstuksacties en laat de normale stuksprijs staan (DekaMarkt)', () => {
     const rows = mapDetailresultOffers(json('dekamarkt-offers.json'), 'https://www.dekamarkt.nl/aanbiedingen');
     const byId = Object.fromEntries(rows.map((row) => [row.id, row]));

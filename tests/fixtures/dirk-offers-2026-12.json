@@ -1,0 +1,160 @@
+{
+ "data": {
+  "offers-currentOffers": [
+   {
+    "offers": [
+     {
+      "offerId": "01a22ba8-282d-7a07-a041-590fe8828e9d",
+      "promotionId": "174218",
+      "description": "Bistro minikrieltjes",
+      "packagingDescription": "Zak 700 gram.",
+      "bannerText": null,
+      "minPrice": 1.35,
+      "maxPrice": 0,
+      "actionPrice": 0.99,
+      "elsewherePrice": null,
+      "disclaimerStartDate": "2026-12-02",
+      "disclaimerEndDate": "2026-12-08",
+      "embargoDate": "2026-11-27T18:00:00.000+01:00",
+      "articles": [
+       {
+        "productId": 113449,
+        "offerPrice": 0.99,
+        "normalPrice": 1.35,
+        "productInformation": {
+         "headerText": "1 de Beste Bistro minikrieltjes",
+         "packaging": "700 g",
+         "brand": "1 de Beste",
+         "department": "Aardappelen, groente & fruit",
+         "webgroup": "Aardappelen"
+        }
+       }
+      ],
+      "products": [
+       {
+        "productId": 113449,
+        "offerPrice": 0.99,
+        "normalPrice": 1.35,
+        "productInformation": {
+         "headerText": "1 de Beste Bistro minikrieltjes",
+         "packaging": "700 g",
+         "brand": "1 de Beste",
+         "department": "Aardappelen, groente & fruit",
+         "webgroup": "Aardappelen"
+        }
+       }
+      ]
+     },
+     {
+      "offerId": "01a22ba8-282d-7e5d-aaf7-7d82158f726e",
+      "promotionId": "173275",
+      "description": "Hak groente of appelmoes",
+      "packagingDescription": "Pot 330 - 370 gram.",
+      "bannerText": "STUNTPRIJS",
+      "minPrice": 1.85,
+      "maxPrice": 2.85,
+      "actionPrice": 0.89,
+      "elsewherePrice": null,
+      "disclaimerStartDate": "2026-12-02",
+      "disclaimerEndDate": "2026-12-08",
+      "embargoDate": "2026-11-27T18:00:00.000+01:00",
+      "articles": [
+       {
+        "productId": 59498,
+        "offerPrice": 0.89,
+        "normalPrice": 2.19,
+        "productInformation": {
+         "headerText": "Hak Rode kool met stukjes appel",
+         "packaging": "355 g",
+         "brand": "Hak",
+         "department": "Aardappelen, groente & fruit",
+         "webgroup": "Groenteconserven"
+        }
+       },
+       {
+        "productId": 5526,
+        "offerPrice": 0.89,
+        "normalPrice": 1.85,
+        "productInformation": {
+         "headerText": "Hak Sperziebonen fijn gebroken",
+         "packaging": "340 g",
+         "brand": "Hak",
+         "department": "Aardappelen, groente & fruit",
+         "webgroup": "Groenteconserven"
+        }
+       }
+      ],
+      "products": [
+       {
+        "productId": 59498,
+        "offerPrice": 0.89,
+        "normalPrice": 2.19,
+        "productInformation": {
+         "headerText": "Hak Rode kool met stukjes appel",
+         "packaging": "355 g",
+         "brand": "Hak",
+         "department": "Aardappelen, groente & fruit",
+         "webgroup": "Groenteconserven"
+        }
+       },
+       {
+        "productId": 5526,
+        "offerPrice": 0.89,
+        "normalPrice": 1.85,
+        "productInformation": {
+         "headerText": "Hak Sperziebonen fijn gebroken",
+         "packaging": "340 g",
+         "brand": "Hak",
+         "department": "Aardappelen, groente & fruit",
+         "webgroup": "Groenteconserven"
+        }
+       }
+      ]
+     },
+     {
+      "offerId": "01a22ba8-282e-7157-b2ee-94360a3ee544",
+      "promotionId": "175406",
+      "description": "Pruimen",
+      "packagingDescription": "Los.",
+      "bannerText": "500 GRAM",
+      "minPrice": 1.89,
+      "maxPrice": 0,
+      "actionPrice": 0.99,
+      "elsewherePrice": null,
+      "disclaimerStartDate": "2026-12-02",
+      "disclaimerEndDate": "2026-12-08",
+      "embargoDate": "2026-11-27T18:00:00.000+01:00",
+      "articles": [
+       {
+        "productId": 19672,
+        "offerPrice": 1.98,
+        "normalPrice": 3.78,
+        "productInformation": {
+         "headerText": "Pruimen los",
+         "packaging": "1 kg",
+         "brand": "",
+         "department": "Aardappelen, groente & fruit",
+         "webgroup": "Fruit"
+        }
+       }
+      ],
+      "products": [
+       {
+        "productId": 19672,
+        "offerPrice": 1.98,
+        "normalPrice": 3.78,
+        "productInformation": {
+         "headerText": "Pruimen los",
+         "packaging": "1 kg",
+         "brand": "",
+         "department": "Aardappelen, groente & fruit",
+         "webgroup": "Fruit"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

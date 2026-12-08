@@ -29,6 +29,15 @@ const HOUSE_BRAND_STEMS = new Set([...HOUSE_BRANDS].map(stem));
  */
 const MODIFIER_WORDS = new Set(['met', 'zonder']);
 
+/**
+ * Smaakwoorden maken er een ander product van ("halfvolle choco melk" is geen halfvolle melk).
+ * Staan ze in de naam maar niet in de zoekvraag, dan tellen ze extra zwaar.
+ */
+const FLAVOR_STEMS = new Set(
+  // Geen "chocolade": bij hagelslag of pasta is dat geen smaakvariant maar het product zelf.
+  ['choco', 'aardbei', 'vanille', 'framboos', 'perzik', 'mango', 'karamel', 'hazelnoot', 'kers', 'cappuccino', 'mokka', 'yoghurt', 'kwark', 'light', 'zero'].map(stem),
+);
+
 const SHORT_HEADS = new Set(['ei', 'ui']);
 
 export type ProductIndex = Pick<Product, 'tokens' | 'joined'>;
@@ -150,10 +159,13 @@ export function scoreProduct(query: PreparedQuery, product: ProductIndex & { qua
   }
 
   let extras = 0;
+  let flavors = 0;
   for (let j = 0; j < product.tokens.length; j++) {
-    if (!used.has(j) && !isNoise(product.tokens[j])) extras++;
+    if (used.has(j) || isNoise(product.tokens[j])) continue;
+    extras++;
+    if (FLAVOR_STEMS.has(product.tokens[j])) flavors++;
   }
-  score -= Math.min(0.4, extras * 0.08);
+  score -= Math.min(0.4, extras * 0.08) + flavors * 0.1;
 
   if (query.quantity && product.quantity) {
     if (product.quantity.kind !== query.quantity.kind) score -= 0.1;

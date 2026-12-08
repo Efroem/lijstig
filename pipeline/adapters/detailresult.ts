@@ -1,6 +1,8 @@
 /**
  * Dirk en DekaMarkt draaien op hetzelfde platform (Detailresult). De aanbiedingenpagina bevat
  * alle acties met normale prijs, actieprijs, looptijd en gekoppelde producten in de paginadata.
+ * Sinds eind november 2026 gebruikt Dirk een nieuwer formaat (andere veldnamen, id als tekst);
+ * beide formaten worden gelezen.
  */
 
 import { parsePromoLabel, type Mechanism } from '../../src/shared/promo.ts';
@@ -15,23 +17,32 @@ interface RawOfferProduct {
 }
 
 interface RawOffer {
-  offerId?: number;
+  offerId?: number | string;
   headerText?: string;
+  /** Nieuw formaat: titel. */
+  description?: string;
   packaging?: string;
+  /** Nieuw formaat: verpakking. */
+  packagingDescription?: string;
   subText?: string;
   offerPrice?: number;
+  /** Nieuw formaat: actieprijs. */
+  actionPrice?: number;
   normalPrice?: number;
   textPriceSign?: string;
+  /** Nieuw formaat: actietekst. */
+  bannerText?: string | null;
   startDate?: string;
   endDate?: string;
   disclaimerStartDate?: string;
   disclaimerEndDate?: string;
   products?: (RawOfferProduct | null)[];
+  articles?: (RawOfferProduct | null)[];
 }
 
 /** Zoekt alle actie-objecten in de paginadata, waar ze ook hangen. */
 function collectOffers(root: unknown): RawOffer[] {
-  const found = new Map<number, RawOffer>();
+  const found = new Map<string, RawOffer>();
   const seen = new Set<unknown>();
   const walk = (value: unknown): void => {
     if (value === null || typeof value !== 'object' || seen.has(value)) return;
@@ -41,8 +52,11 @@ function collectOffers(root: unknown): RawOffer[] {
       return;
     }
     const object = value as Record<string, unknown>;
-    if (typeof object.offerId === 'number' && typeof object.headerText === 'string' && Array.isArray(object.products)) {
-      if (!found.has(object.offerId)) found.set(object.offerId, object as RawOffer);
+    const id = object.offerId;
+    const title = object.headerText ?? object.description;
+    const products = object.products ?? object.articles;
+    if ((typeof id === 'number' || typeof id === 'string') && typeof title === 'string' && Array.isArray(products)) {
+      if (!found.has(String(id))) found.set(String(id), object as RawOffer);
       return;
     }
     Object.values(object).forEach(walk);
@@ -65,6 +79,16 @@ function unitPromo(offerPrice: number | undefined, regularPrice: number | null):
   return regularPrice === null || promo < regularPrice - 0.001 ? promo : null;
 }
 
+/**
+ * Actietekst voor de interface. "ACTIE" of alleen een hoeveelheid ("500 GRAM", "PER PAKKET")
+ * zegt niets extra's: de prijs zelf is dan de actie.
+ */
+export function labelFor(sign: string): string {
+  if (/^probeer ?prijs$/i.test(sign)) return 'Probeerprijs';
+  if (/^(actie|per\b.*|\d+([.,]\d+)?\s*(gram|gr|g|kilo|kg|ml|liter|l|stuks?|st)\.?)$/i.test(sign)) return '';
+  return sign;
+}
+
 function datePart(value: string | undefined): string | null {
   return value && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null;
 }
@@ -77,14 +101,13 @@ export function parseDetailresultOffers(html: string, offersUrl: string): OfferR
 export function mapDetailresultOffers(root: unknown, offersUrl: string): OfferRow[] {
   const rows: OfferRow[] = [];
   for (const offer of collectOffers(root)) {
-    const sign = (offer.textPriceSign ?? '').replace(/[_\s]+/g, ' ').trim();
-    // "ACTIE" zegt niets extra's; de prijs zelf is dan de actie.
-    const label = /^actie$/i.test(sign) ? '' : /^probeer ?prijs$/i.test(sign) ? 'Probeerprijs' : sign;
-    const description = [offer.packaging, offer.subText].map((s) => s?.trim()).filter(Boolean).join(' · ');
+    const sign = (offer.textPriceSign ?? offer.bannerText ?? '').replace(/[_\s]+/g, ' ').trim();
+    const packaging = offer.packaging ?? offer.packagingDescription;
+    const description = [packaging, offer.subText].map((s) => s?.trim()).filter(Boolean).join(' · ');
     const base = {
-      title: offer.headerText ?? '',
+      title: offer.headerText ?? offer.description ?? '',
       description,
-      label,
+      label: labelFor(sign),
       validFrom: datePart(offer.disclaimerStartDate) ?? datePart(offer.startDate),
       validUntil: datePart(offer.disclaimerEndDate) ?? datePart(offer.endDate),
       requiresCard: false,
@@ -100,7 +123,7 @@ export function mapDetailresultOffers(root: unknown, offersUrl: string): OfferRo
       else groups.set(key, { mechanism, products: [product] });
     };
 
-    const products = (offer.products ?? []).filter((p): p is RawOfferProduct => Boolean(p?.productId));
+    const products = (offer.products ?? offer.articles ?? []).filter((p): p is RawOfferProduct => Boolean(p?.productId));
     for (const product of products) {
       const regularPrice = positive(product.normalPrice);
       const promoPrice = unitPromo(product.offerPrice, regularPrice);
@@ -113,13 +136,13 @@ export function mapDetailresultOffers(root: unknown, offersUrl: string): OfferRo
       });
     }
     if (products.length === 0) {
-      const mechanism = parsePromoLabel(sign, { promoPrice: unitPromo(offer.offerPrice, positive(offer.normalPrice)) });
+      const mechanism = parsePromoLabel(sign, { promoPrice: unitPromo(offer.offerPrice ?? offer.actionPrice, positive(offer.normalPrice)) });
       // Zonder productlijst is alleen een vaste actieprijs bruikbaar als prijs per stuk.
       const fixed = mechanism.type === 'price';
       add(mechanism, {
         productId: null,
         name: base.title,
-        sizeText: offer.packaging?.trim() ?? '',
+        sizeText: packaging?.trim() ?? '',
         regularPrice: fixed ? positive(offer.normalPrice) : null,
         promoPrice: fixed ? mechanism.price : null,
       });
