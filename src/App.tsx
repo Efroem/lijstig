@@ -32,7 +32,12 @@ function useWide(): boolean {
 }
 
 function Shell() {
-  const [tab, setTab] = useState<Tab>('lijst');
+  const [tab, setTabState] = useState<Tab>('lijst');
+  // Een ander scherm begint bovenaan, niet halverwege de vorige scrollpositie.
+  const setTab = (next: Tab) => {
+    setTabState(next);
+    window.scrollTo({ top: 0 });
+  };
   const wide = useWide();
   const state = useAppState();
   const { activeChains, meta } = useData();

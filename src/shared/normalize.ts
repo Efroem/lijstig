@@ -2,8 +2,6 @@
 
 const SPECIAL_STEMS: Record<string, string> = {
   eieren: 'ei',
-  eitjes: 'ei',
-  eitje: 'ei',
   aardappelen: 'aardappel',
   aardappels: 'aardappel',
   uien: 'ui',

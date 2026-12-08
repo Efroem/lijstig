@@ -150,8 +150,8 @@ export function ResultView({ openStores }: { openStores: () => void }) {
 
       <div className="total-card">
         <div className="total-main">
-          <span className="total-label">Totaal</span>
-          <span className="total-value">{formatEuro(current.comparableTotal)}</span>
+          <span className="total-label">Totaal aan de kassa</span>
+          <span className="total-value">{formatEuro(current.payTotal)}</span>
           <span className="total-stores">
             {storeCountText(usedChains.length)}: {usedChains.map((chain) => CHAINS[chain].name).join(', ') || '—'}
           </span>
@@ -165,7 +165,7 @@ export function ResultView({ openStores }: { openStores: () => void }) {
         )}
         {sizeAdjusted && (
           <p className="note">
-            Aan de kassa betaal je {formatEuro(current.payTotal)}. Het totaal hierboven is omgerekend naar gelijke inhoud, omdat bij een of meer producten de verpakking bij deze winkel groter of kleiner is.
+            Niet alle winkels verkopen dezelfde verpakking. Daarom is vergeleken op gelijke inhoud: dan kost deze lijst {formatEuro(current.comparableTotal)}. De besparing en de bedragen bij de weergaven zijn ook zo berekend.
           </p>
         )}
         {pending.length > 0 && <p className="muted small">Nog aan het laden: {pending.map((chain) => CHAINS[chain].name).join(', ')}.</p>}

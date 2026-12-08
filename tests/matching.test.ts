@@ -69,6 +69,8 @@ describe('scoreProduct', () => {
   it('telt een woord na "met" of "zonder" als toevoeging, niet als het product', () => {
     expect(score('eieren', 'Bladerdeeghapjes met ei')).toBeLessThan(0.6);
     expect(score('eieren', 'Scharreleieren')).toBeGreaterThan(0.7);
+    // Chocolade-eitjes zijn geen eieren.
+    expect(score('eieren', 'Gevulde eitjes')).toBe(0);
   });
 
   it('verkiest het product zelf boven een product met die smaak', () => {
