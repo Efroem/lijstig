@@ -2,6 +2,7 @@
 
 import { join } from 'node:path';
 import { CHAIN_IDS, CHAINS, type ChainId } from '../src/shared/chains.ts';
+import { isPlausibleProduct } from '../src/shared/plausible.ts';
 import { parseQuantity } from '../src/shared/units.ts';
 import { ADAPTERS } from './adapters/index.ts';
 import { isUnavailable, type AdapterContext, type Dataset, type FetchResult, type OfferRow, type ProductRow, type Unavailable } from './adapters/types.ts';
@@ -74,7 +75,7 @@ export function prepareProducts(rows: readonly ProductRow[]) {
   for (const row of rows) {
     const name = cleanText(row.name);
     if (!name || !row.id || seen.has(row.id)) continue;
-    if (!Number.isFinite(row.price) || row.price <= 0 || row.price > 10_000) continue;
+    if (!isPlausibleProduct(name, row.price)) continue;
     seen.add(row.id);
     const sizeText = cleanText(row.sizeText);
     const quantity = row.quantity ?? parseQuantity(sizeText, name);

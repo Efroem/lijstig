@@ -221,3 +221,17 @@ describe('cache en export', () => {
     db.close();
   });
 });
+
+describe('isPlausibleProduct', () => {
+  it('laat technische regels en symbolische prijzen weg', async () => {
+    const { isPlausibleProduct } = await import('../src/shared/plausible');
+    expect(isPlausibleProduct('Halfvolle melk', 0.99)).toBe(true);
+    expect(isPlausibleProduct('Krentenbol', 0.15)).toBe(true);
+    expect(isPlausibleProduct('(X) Heffing SUP', 0.01)).toBe(false);
+    expect(isPlausibleProduct('+ refill verpakking', 0.25)).toBe(false);
+    expect(isPlausibleProduct('ROBLOX cadeaukaart', 25)).toBe(false);
+    expect(isPlausibleProduct('__MISSING_PRODUCT__', 1)).toBe(false);
+    expect(isPlausibleProduct('LidlMini Banaan', 0.01)).toBe(false);
+    expect(isPlausibleProduct('Kapot', Number.NaN)).toBe(false);
+  });
+});

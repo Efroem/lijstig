@@ -15,6 +15,7 @@ import {
   type SourceRef,
   type StoresFile,
 } from '../src/shared/types.ts';
+import { isPlausibleProduct } from '../src/shared/plausible.ts';
 import { parseQuantity, sameQuantity, type Quantity } from '../src/shared/units.ts';
 import { ADAPTERS } from './adapters/index.ts';
 import { isUnavailable, type Dataset, type Unavailable } from './adapters/types.ts';
@@ -138,7 +139,8 @@ export function exportData(db: Db, outDir: string, now: Date = new Date()): Meta
     const adapter = ADAPTERS[chain];
     const productState = db.dataset(chain, 'products');
     const offerState = db.dataset(chain, 'offers');
-    const products = db.products(chain);
+    // Ook bij het exporteren filteren, zodat oudere cache-inhoud meteen schoon is.
+    const products = db.products(chain).filter((p) => isPlausibleProduct(p.name, p.price));
     // Afgelopen acties gaan niet mee; acties die nog moeten ingaan wel.
     const offers = db.offers(chain).filter((offer) => !offer.validUntil || offer.validUntil >= today);
     const { offers: linked, extra } = linkOffers(chain, products, offers, offerState?.source ?? null);

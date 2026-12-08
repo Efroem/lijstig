@@ -20,6 +20,15 @@ const HOUSE_BRANDS = new Set([
   'milbona', 'milsani', 'huismerk',
 ]);
 
+/** Huismerken zoals ze na stammen in productnamen staan; die tellen niet als extra woord. */
+const HOUSE_BRAND_STEMS = new Set([...HOUSE_BRANDS].map(stem));
+
+/**
+ * Na deze woorden volgt een toevoeging, niet het product zelf: "Bladerdeeghapjes met ei" is
+ * geen ei. Een zoekwoord dat alleen daarna voorkomt, telt maar half.
+ */
+const MODIFIER_WORDS = new Set(['met', 'zonder']);
+
 const SHORT_HEADS = new Set(['ei', 'ui']);
 
 export type ProductIndex = Pick<Product, 'tokens' | 'joined'>;
@@ -84,7 +93,13 @@ function tokenScore(query: string, token: string, prefixCounts: boolean): number
 }
 
 function isNoise(token: string): boolean {
-  return /^\d+$/.test(token) || UNIT_TOKENS.has(token) || STOP_WORDS.has(token);
+  return /^\d+$/.test(token) || UNIT_TOKENS.has(token) || STOP_WORDS.has(token) || HOUSE_BRAND_STEMS.has(token);
+}
+
+/** Staat dit woord na "met" of "zonder"? */
+function isModifier(tokens: readonly string[], index: number): boolean {
+  for (let j = 0; j < index; j++) if (MODIFIER_WORDS.has(tokens[j])) return true;
+  return false;
 }
 
 /** Score tussen 0 (geen match) en ± 1,2 (alle woorden exact, juiste inhoud). */
@@ -120,6 +135,7 @@ export function scoreProduct(query: PreparedQuery, product: ProductIndex & { qua
       }
     }
     if (best === 0) return 0;
+    if (isModifier(product.tokens, bestIndex)) best *= 0.5;
     used.add(bestIndex);
     sum += best;
   }
@@ -137,7 +153,7 @@ export function scoreProduct(query: PreparedQuery, product: ProductIndex & { qua
   for (let j = 0; j < product.tokens.length; j++) {
     if (!used.has(j) && !isNoise(product.tokens[j])) extras++;
   }
-  score -= Math.min(0.3, extras * 0.05);
+  score -= Math.min(0.4, extras * 0.08);
 
   if (query.quantity && product.quantity) {
     if (product.quantity.kind !== query.quantity.kind) score -= 0.1;

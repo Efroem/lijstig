@@ -3,9 +3,6 @@
 Boodschappenlijstje dat per product laat zien bij welke Nederlandse supermarkt je het het voordeligst koopt,
 met lopende aanbiedingen, een locatiefilter met kaart en een verdeling over winkels.
 
-> Status: de app werkt lokaal, maar het resultaatscherm en het aanbiedingenscherm zijn nog niet in de
-> browser nagelopen en de deploy-workflow ontbreekt nog. Zie "Nog te doen".
-
 ## Installeren en starten
 
 Vereist: Node.js 24 of nieuwer.
@@ -43,7 +40,7 @@ Voor een dagelijkse verversing kun je dit commando inplannen (Windows Taakplanne
 npm test
 ```
 
-163 tests voor productmatching, actieprijzen, winkelverdeling, eenheidsprijzen, de parsers per supermarkt
+Tests voor productmatching, actieprijzen, winkelverdeling, eenheidsprijzen, de parsers per supermarkt
 en de cache.
 
 ## Hoe het werkt
@@ -80,8 +77,21 @@ Verder:
 - AH to go, SPAR express, SPAR city en SPAR university tellen niet als filiaal.
 - Filialen komen uit OpenStreetMap en kunnen onvolledig zijn.
 
-## Nog te doen
+## Gratis deployen
 
-- Resultaatscherm (drie weergaven) en aanbiedingenscherm in de browser nalopen, op mobiel en desktop.
-- Gratis deployen: de build is statisch (`npm run build` → `dist/`) en past op GitHub Pages, Cloudflare
-  Pages of Netlify. Een workflow die dagelijks de data ververst en publiceert is nog niet geschreven.
+De app is na `npm run build` een statische site in `dist/` (inclusief de prijsdata), zonder server.
+
+**GitHub Pages (aanbevolen)**: de workflow in [.github/workflows/deploy.yml](.github/workflows/deploy.yml)
+draait elke ochtend, ververst de data, draait de tests en publiceert de site.
+
+1. Zet de code in een **openbare** GitHub-repository (GitHub Pages is alleen voor openbare repositories gratis).
+2. Ga naar Settings → Pages en kies bij Source: **GitHub Actions**.
+3. Start de workflow één keer via Actions → "Data verversen en publiceren" → Run workflow.
+
+De SQLite-cache blijft tussen runs bewaard via de Actions-cache, zodat een tijdelijk kapotte bron de
+vorige data laat staan. Let op: GitHub zet geplande workflows uit na 60 dagen zonder activiteit in de
+repository; een commit of handmatige run zet ze weer aan. Sommige supermarktsites kunnen verzoeken vanaf
+datacenters weigeren; die keten toont dan de vorige data met de oude datum.
+
+**Alternatief**: Cloudflare Pages of Netlify (gratis account, geen creditcard): build-commando
+`npm run data:refresh && npm run build`, publicatiemap `dist`.

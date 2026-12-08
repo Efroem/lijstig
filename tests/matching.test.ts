@@ -66,6 +66,16 @@ describe('scoreProduct', () => {
     expect(score('kip filet', 'AH Kipfilet')).toBeGreaterThan(0.85);
   });
 
+  it('telt een woord na "met" of "zonder" als toevoeging, niet als het product', () => {
+    expect(score('eieren', 'Bladerdeeghapjes met ei')).toBeLessThan(0.6);
+    expect(score('eieren', 'Scharreleieren')).toBeGreaterThan(0.7);
+  });
+
+  it('verkiest het product zelf boven een product met die smaak', () => {
+    expect(score('bananen', 'AH Bananen')).toBeGreaterThan(score('bananen', 'Danoontje Knijpyoghurt banaan') + 0.1);
+    expect(score('halfvolle melk', 'Milbona Halfvolle melk')).toBeGreaterThan(score('halfvolle melk', 'Halfvolle choco melk') + 0.06);
+  });
+
   it('vindt korte kernwoorden achter in een samenstelling', () => {
     expect(score('eieren', 'AH Scharreleieren M')).toBeGreaterThan(0.6);
     expect(score('tomaten', 'AH Trostomaten')).toBeGreaterThan(0.6);
