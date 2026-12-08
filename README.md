@@ -3,6 +3,8 @@
 Boodschappenlijstje dat per product laat zien bij welke Nederlandse supermarkt je het het voordeligst koopt,
 met lopende aanbiedingen, een locatiefilter met kaart en een verdeling over winkels.
 
+**Live:** <https://efroem.github.io/lijstig/> (elke ochtend ververst via GitHub Actions)
+
 ## Installeren en starten
 
 Vereist: Node.js 24 of nieuwer.
