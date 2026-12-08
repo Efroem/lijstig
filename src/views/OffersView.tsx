@@ -3,7 +3,7 @@ import { CHAIN_IDS, CHAINS, type ChainId } from '../shared/chains';
 import { normalize } from '../shared/normalize';
 import { describeMechanism, isActiveOn } from '../shared/promo';
 import type { Offer } from '../shared/types';
-import { formatEuro } from '../shared/units';
+import { formatEuro, formatUnitPrice, parseQuantity, unitPrice, type UnitPrice } from '../shared/units';
 import { useAppState, useDispatch } from '../state/appState';
 import { useData } from '../state/data';
 import { ChainBadge, EmptyState, SourceTag } from '../ui/common';
@@ -18,10 +18,29 @@ function uniquePrice(values: (number | null)[]): number | null {
   return known.every((v) => Math.abs(v - known[0]) < 0.005) ? known[0] : null;
 }
 
+/**
+ * Actieprijs per kg, liter of stuk, als alle producten van de actie dezelfde inhoud hebben.
+ * Bij "2 voor 3,99" is dat de prijs per stuk binnen de set.
+ */
+export function offerUnitPrice(offer: Offer, regular: number | null): UnitPrice | null {
+  const quantities = offer.products.map((p) => parseQuantity(p.sizeText, p.name));
+  const first = quantities[0] ?? parseQuantity(offer.description, offer.title);
+  if (!first || quantities.some((q) => !q || q.kind !== first.kind || Math.abs(q.amount - first.amount) > 0.001)) return null;
+  const m = offer.mechanism;
+  let perPack: number | null = null;
+  if (m.type === 'price') perPack = m.price;
+  else if (m.type === 'xForPrice') perPack = m.price / m.qty;
+  else if (regular !== null && m.type === 'xPlusY') perPack = (regular * m.buy) / (m.buy + m.free);
+  else if (regular !== null && m.type === 'nthDiscount') perPack = regular * (1 - m.percent / 100 / m.nth);
+  else if (regular !== null && m.type === 'percent') perPack = regular * (1 - m.percent / 100);
+  return perPack !== null ? unitPrice(perPack, first) : null;
+}
+
 function OfferCard({ offer, today, onList }: { offer: Offer; today: string; onList: boolean }) {
   const dispatch = useDispatch();
   const regular = uniquePrice(offer.products.map((p) => p.regularPrice));
   const promo = offer.mechanism.type === 'price' ? offer.mechanism.price : null;
+  const perUnit = offerUnitPrice(offer, regular);
   // Bij een vaste actieprijs staat de prijs er al groot bij; dan is een apart label dubbel.
   const label = offer.label || (offer.mechanism.type === 'price' ? '' : describeMechanism(offer.mechanism));
   const upcoming = Boolean(offer.validFrom && offer.validFrom > today);
@@ -50,6 +69,7 @@ function OfferCard({ offer, today, onList }: { offer: Offer; today: string; onLi
         {label && <span className="deal-label">{label}</span>}
         {promo !== null && <strong>{formatEuro(promo)}</strong>}
         {regular !== null && (promo === null || regular > promo + 0.004) && <span className="muted">{promo !== null ? <s>{formatEuro(regular)}</s> : <>normaal {formatEuro(regular)}</>}</span>}
+        {perUnit && <span className="unit-price">{formatUnitPrice(perUnit)}</span>}
         {offer.requiresCard && <span className="tag">met app of kaart</span>}
       </div>
       {others.length > 0 && (

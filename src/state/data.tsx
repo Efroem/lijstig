@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { loadCatalog, loadMeta, loadOffers, loadStores, type StoreData } from '../data/loader';
 import type { AllocationItem } from '../shared/allocation';
 import { CHAIN_IDS, type ChainId } from '../shared/chains';
-import { buildOfferIndex, compareItem, offerKey, type ItemComparison, type OfferIndex } from '../shared/compare';
+import { buildOfferIndex, compareItem, findItemOffers, offerKey, type ItemComparison, type ItemOffer, type OfferIndex } from '../shared/compare';
 import { nearestPerChain, storesWithin, type StoreInRange } from '../shared/geo';
 import { matchItem, type Catalog, type ItemMatch } from '../shared/matching';
 import type { MetaFile, Offer } from '../shared/types';
@@ -27,6 +27,8 @@ export interface Row {
   item: ListItem;
   match: ItemMatch | null;
   comparison: ItemComparison | null;
+  /** Lopende aanbiedingen voor deze regel bij de winkels die meetellen. */
+  offers: ItemOffer[];
 }
 
 export interface Derived {
@@ -149,7 +151,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
     const hasCatalog = Object.keys(catalogs).length > 0;
     return state.items.map((item) => {
-      if (!hasCatalog) return { item, match: null, comparison: null };
+      if (!hasCatalog) return { item, match: null, comparison: null, offers: [] };
       const key = `${item.text}\u0000${JSON.stringify(item.picks)}`;
       let match = matchCache.current.get(key);
       if (!match) {
@@ -157,7 +159,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
         matchCache.current.set(key, match);
       }
       const loadedActive = activeChains.filter((chain) => catalogs[chain]);
-      return { item, match, comparison: compareItem(match, item.count, offerIndex, loadedActive) };
+      return {
+        item,
+        match,
+        comparison: compareItem(match, item.count, offerIndex, loadedActive),
+        offers: findItemOffers(match, item.count, offerIndex, loadedActive),
+      };
     });
   }, [state.items, catalogs, offerIndex, activeChains]);
 

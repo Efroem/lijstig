@@ -126,3 +126,48 @@ export function compareItem(match: ItemMatch, count: number, offers: OfferIndex,
   }
   return { reference, basis, lines, missing, cheapest };
 }
+
+export interface ItemOffer {
+  chain: ChainId;
+  product: Product;
+  /** Prijsregel met de actie doorgerekend op het aantal van de lijstregel. */
+  priced: ReturnType<typeof priceProduct>;
+  /** Dit is het product dat nu voor deze winkel gekozen is. */
+  chosen: boolean;
+}
+
+/** Hoe ver een aanbieding onder de beste match mag scoren om nog als "dit product" te gelden. */
+const OFFER_SCORE_MARGIN = 0.3;
+const MIN_OFFER_SCORE = 0.6;
+const MAX_OFFERS_PER_CHAIN = 3;
+
+/**
+ * Lopende aanbiedingen voor een lijstregel, per winkel: op het gekozen product, maar ook op
+ * andere passende producten (een ander merk of formaat dat nu in de aanbieding is).
+ */
+export function findItemOffers(match: ItemMatch, count: number, offers: OfferIndex, chains: readonly ChainId[]): ItemOffer[] {
+  const result: ItemOffer[] = [];
+  for (const chain of chains) {
+    const chainMatch = match.chains[chain];
+    if (!chainMatch) continue;
+    const chosenId = chainMatch.product?.id;
+    const best = chainMatch.candidates[0]?.score ?? 0;
+    const found: ItemOffer[] = [];
+    const seen = new Set<string>();
+    const consider = (product: Product) => {
+      if (seen.has(product.id) || !offers.has(offerKey(chain, product.id))) return;
+      seen.add(product.id);
+      const priced = priceProduct(product, count, offers);
+      // Een label zonder prijsvoordeel ("gratis kookwekker") is hier geen aanbieding.
+      if (!priced.offer || priced.offer.mechanism.type === 'unknown') return;
+      found.push({ chain, product, priced, chosen: product.id === chosenId });
+    };
+    if (chainMatch.product) consider(chainMatch.product);
+    for (const candidate of chainMatch.candidates) {
+      if (candidate.score < Math.max(MIN_OFFER_SCORE, best - OFFER_SCORE_MARGIN)) continue;
+      consider(candidate.product);
+    }
+    result.push(...found.slice(0, MAX_OFFERS_PER_CHAIN));
+  }
+  return result;
+}

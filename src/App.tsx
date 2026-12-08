@@ -46,7 +46,7 @@ function Shell() {
   const side = tab === 'lijst' ? 'resultaat' : tab;
   const openStores = () => setTab('winkels');
   const panel = (id: Tab) => {
-    if (id === 'lijst') return <ListView />;
+    if (id === 'lijst') return <ListView openResult={() => setTab('resultaat')} />;
     if (id === 'resultaat') return <ResultView openStores={openStores} />;
     if (id === 'aanbiedingen') return <OffersView />;
     return <StoresView />;

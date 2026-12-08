@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { CHAINS, type ChainId } from '../shared/chains';
-import type { PriceLine } from '../shared/compare';
+import { CHAIN_IDS, CHAINS, type ChainId } from '../shared/chains';
+import type { ItemOffer, PriceLine } from '../shared/compare';
 import type { UnsureReason } from '../shared/matching';
 import { describeMechanism } from '../shared/promo';
-import { formatEuro, formatQuantity, formatUnitPrice } from '../shared/units';
+import type { Offer, Product } from '../shared/types';
+import { formatEuro, formatQuantity, formatUnitPrice, type UnitPrice } from '../shared/units';
 import { useDispatch } from '../state/appState';
 import { useData, type Row } from '../state/data';
 import { ChainBadge, SourceTag, Stepper } from '../ui/common';
 import { validityText } from '../ui/format';
-import { AlertIcon, ChevronIcon, PencilIcon, TrashIcon } from '../ui/icons';
+import { AlertIcon, ChevronIcon, PencilIcon, TagIcon, TrashIcon } from '../ui/icons';
 import { ProductPicker } from './ProductPicker';
 
 const REASON_TEXT: Record<UnsureReason, string> = {
@@ -17,13 +18,28 @@ const REASON_TEXT: Record<UnsureReason, string> = {
   size: 'Andere inhoud dan bij de andere winkels; vergeleken op eenheidsprijs.',
 };
 
-export function OfferNote({ line, today }: { line: PriceLine; today: string }) {
+/** "AH Kruimige aardappelen · 1 kg" */
+export function productLabel(product: Product): string {
+  const size = product.sizeText || (product.quantity ? formatQuantity(product.quantity) : '');
+  return size && !product.name.toLowerCase().includes(size.toLowerCase()) ? `${product.name} · ${size}` : product.name;
+}
+
+/** Prijs per kg, liter of stuk; bij onbekende inhoud een korte melding. */
+export function UnitPriceText({ perUnit }: { perUnit: UnitPrice | null }) {
+  return perUnit ? <span className="unit-price">{formatUnitPrice(perUnit)}</span> : <span className="unit-price muted">inhoud onbekend</span>;
+}
+
+function offerLabel(offer: Offer): string {
+  return offer.label || describeMechanism(offer.mechanism);
+}
+
+export function OfferNote({ line, today }: { line: Pick<PriceLine, 'offer' | 'offerApplied' | 'offerMinQty'>; today: string }) {
   if (!line.offer) return null;
-  const label = line.offer.label || describeMechanism(line.offer.mechanism);
   const validity = validityText(line.offer, today);
   return (
     <span className={line.offerApplied ? 'deal' : 'deal deal-pending'}>
-      <span className="deal-label">{label}</span>
+      <TagIcon size={14} />
+      <span className="deal-label">{offerLabel(line.offer)}</span>
       {line.offerApplied ? validity && <> {validity}</> : <> geldt vanaf {line.offerMinQty} stuks</>}
       {line.offer.requiresCard && <> · met app of klantenkaart</>}
     </span>
@@ -32,11 +48,13 @@ export function OfferNote({ line, today }: { line: PriceLine; today: string }) {
 
 function LineRow({ line, cheapest, onPick, today }: { line: PriceLine; cheapest: boolean; onPick: () => void; today: string }) {
   const { product } = line;
+  const classes = ['line', cheapest ? 'cheapest' : '', line.offer ? 'has-deal' : ''].filter(Boolean).join(' ');
   return (
-    <li className={cheapest ? 'line cheapest' : 'line'}>
+    <li className={classes}>
       <div className="line-head">
         <ChainBadge chain={line.chain} />
         {cheapest && <span className="tag good">goedkoopst</span>}
+        {line.offerApplied && <span className="tag deal-tag">aanbieding</span>}
         <span className="line-price">
           {line.offerApplied && line.total < line.regularTotal && <s>{formatEuro(line.regularTotal)}</s>}
           <strong>{formatEuro(line.total)}</strong>
@@ -46,14 +64,13 @@ function LineRow({ line, cheapest, onPick, today }: { line: PriceLine; cheapest:
         <span className="line-name">
           {product.url ? (
             <a href={product.url} target="_blank" rel="noreferrer">
-              {product.name}
+              {productLabel(product)}
             </a>
           ) : (
-            product.name
+            productLabel(product)
           )}
-          {(product.sizeText || product.quantity) && <span className="muted"> · {product.sizeText || formatQuantity(product.quantity!)}</span>}
         </span>
-        <span className="line-unit">{line.perUnit ? formatUnitPrice(line.perUnit) : 'inhoud onbekend'}</span>
+        <UnitPriceText perUnit={line.perUnit} />
       </div>
       <OfferNote line={line} today={today} />
       {line.certainty === 'unsure' && line.reason && (
@@ -71,8 +88,44 @@ function LineRow({ line, cheapest, onPick, today }: { line: PriceLine; cheapest:
   );
 }
 
+/** Aanbiedingen op andere passende producten dan het gekozen product. */
+function OtherOffers({ offers, onChoose, today }: { offers: ItemOffer[]; onChoose: (offer: ItemOffer) => void; today: string }) {
+  if (offers.length === 0) return null;
+  return (
+    <div className="other-offers">
+      <h4>
+        <TagIcon size={16} /> Ook in de aanbieding
+      </h4>
+      <ul>
+        {offers.map((offer) => (
+          <li key={`${offer.chain}:${offer.product.id}`} className="other-offer">
+            <div className="line-head">
+              <ChainBadge chain={offer.chain} />
+              <span className="line-price">
+                {offer.priced.offerApplied && offer.priced.total < offer.priced.regularTotal && <s>{formatEuro(offer.priced.regularTotal)}</s>}
+                <strong>{formatEuro(offer.priced.total)}</strong>
+              </span>
+            </div>
+            <div className="line-body">
+              <span className="line-name">{productLabel(offer.product)}</span>
+              <UnitPriceText perUnit={offer.priced.perUnit} />
+            </div>
+            <OfferNote line={offer.priced} today={today} />
+            <div className="line-foot">
+              <SourceTag source={offer.priced.offer?.source ?? offer.product.source} prefix="Bron: " />
+              <button type="button" className="link-button" onClick={() => onChoose(offer)}>
+                Kies deze
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function ItemCard({ row }: { row: Row }) {
-  const { item, comparison } = row;
+  const { item, comparison, offers } = row;
   const { activeChains, pending, today } = useData();
   const dispatch = useDispatch();
   const [open, setOpen] = useState(false);
@@ -83,6 +136,8 @@ export function ItemCard({ row }: { row: Row }) {
   const lines = comparison ? Object.values(comparison.lines).sort((a, b) => a.comparable - b.comparable) : [];
   const best = lines[0];
   const unsure = lines.filter((line) => line.certainty === 'unsure').length;
+  const dealChains = CHAIN_IDS.filter((chain) => offers.some((offer) => offer.chain === chain));
+  const otherOffers = offers.filter((offer) => !offer.chosen);
 
   const saveEdit = (event: FormEvent) => {
     event.preventDefault();
@@ -97,17 +152,19 @@ export function ItemCard({ row }: { row: Row }) {
   else {
     summary = (
       <>
-        <ChainBadge chain={best.chain} short /> <strong>{formatEuro(best.total)}</strong>
-        {best.offerApplied && <span className="tag deal-tag">actie</span>}
-        {lines.length > 1 && (
-          <span className="muted">
-            {' '}
-            · {lines.length} winkels, tot {formatEuro(lines[lines.length - 1].comparable)}
-          </span>
-        )}
-        {unsure > 0 && (
-          <span className="tag warn-tag" title="Bij een of meer winkels is de match onzeker">
-            controleer
+        <span className="summary-price">
+          <ChainBadge chain={best.chain} short /> <strong>{formatEuro(best.total)}</strong>
+          {best.perUnit && <span className="muted"> · {formatUnitPrice(best.perUnit)}</span>}
+          {unsure > 0 && (
+            <span className="tag warn-tag" title="Bij een of meer winkels is de match onzeker">
+              controleer
+            </span>
+          )}
+        </span>
+        <span className="summary-product">{productLabel(best.product)}</span>
+        {dealChains.length > 0 && (
+          <span className="summary-deal">
+            <TagIcon size={14} /> Aanbieding bij {dealChains.map((chain) => CHAINS[chain].name).join(', ')}
           </span>
         )}
       </>
@@ -175,6 +232,7 @@ export function ItemCard({ row }: { row: Row }) {
               </li>
             ))}
           </ul>
+          <OtherOffers offers={otherOffers} today={today} onChoose={(offer) => dispatch({ type: 'setPick', id: item.id, chain: offer.chain, productId: offer.product.id })} />
           <div className="item-actions">
             <button
               type="button"

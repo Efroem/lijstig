@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildOfferIndex, compareItem, priceProduct } from '../src/shared/compare';
+import { buildOfferIndex, compareItem, findItemOffers, priceProduct } from '../src/shared/compare';
 import { distanceKm, nearestPerChain, storesWithin, chainsInRange } from '../src/shared/geo';
 import { matchItem } from '../src/shared/matching';
 import type { Store } from '../src/shared/types';
@@ -139,5 +139,44 @@ describe('afstand en straal', () => {
     expect(chainsInRange(inRange)).toEqual(['ah', 'jumbo']);
     expect(nearestPerChain(inRange).ah?.name).toBe('AH Centrum');
     expect(chainsInRange(storesWithin(stores, dom, 0.1))).toEqual([]);
+  });
+});
+
+describe('findItemOffers', () => {
+  const unox = product('jumbo', 'j-unox', 'Unox Gelderse rookworst', '275 g', 3.49);
+  const huismerk = product('jumbo', 'j-rook', 'Jumbo Gelderse rookworst', '250 g', 2.29);
+  const knakworst = product('jumbo', 'j-knak', 'Jumbo Knakworst', '200 g', 1.99);
+  const ah = product('ah', 'a-rook', 'AH Rookworst', '250 g', 2.19);
+  const catalogs = { jumbo: catalog([unox, huismerk, knakworst]), ah: catalog([ah]) };
+
+  it('vindt een aanbieding op een ander passend product dan het gekozen product', () => {
+    const index = buildOfferIndex([offer('jumbo', 'u', { type: 'xForPrice', qty: 2, price: 5 }, ['j-unox'])], TODAY);
+    const match = matchItem('rookworst', {}, catalogs);
+    expect(match.chains.jumbo?.product?.id).toBe('j-rook');
+    const found = findItemOffers(match, 2, index, ['ah', 'jumbo']);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ chain: 'jumbo', chosen: false });
+    expect(found[0].product.id).toBe('j-unox');
+    expect(found[0].priced).toMatchObject({ total: 5, offerApplied: true });
+  });
+
+  it('markeert een aanbieding op het gekozen product', () => {
+    const index = buildOfferIndex([offer('ah', 'a', { type: 'price', price: 1.79 }, ['a-rook'])], TODAY);
+    const found = findItemOffers(matchItem('rookworst', {}, catalogs), 1, index, ['ah', 'jumbo']);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ chain: 'ah', chosen: true, priced: { total: 1.79 } });
+  });
+
+  it('negeert aanbiedingen op producten die niet bij de zoekvraag passen, en labels zonder voordeel', () => {
+    const index = buildOfferIndex(
+      [offer('jumbo', 'k', { type: 'price', price: 0.99 }, ['j-knak']), offer('ah', 'x', { type: 'unknown' }, ['a-rook'])],
+      TODAY,
+    );
+    expect(findItemOffers(matchItem('rookworst', {}, catalogs), 1, index, ['ah', 'jumbo'])).toEqual([]);
+  });
+
+  it('kijkt alleen bij de winkels die meetellen', () => {
+    const index = buildOfferIndex([offer('ah', 'a', { type: 'price', price: 1.79 }, ['a-rook'])], TODAY);
+    expect(findItemOffers(matchItem('rookworst', {}, catalogs), 1, index, ['jumbo'])).toEqual([]);
   });
 });

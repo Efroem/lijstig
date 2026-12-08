@@ -1,14 +1,13 @@
-import { useMemo } from 'react';
-import { allocateMaxStores, allocateSingle, allocateSplit, savings, worstCaseTotal, type Allocation } from '../shared/allocation';
 import { CHAIN_IDS, CHAINS, type ChainId } from '../shared/chains';
 import type { PriceLine } from '../shared/compare';
-import { formatEuro, formatQuantity, formatUnitPrice } from '../shared/units';
+import { formatEuro } from '../shared/units';
 import { useAppState, useDispatch, type ListItem, type ResultView as ViewMode } from '../state/appState';
 import { useData } from '../state/data';
+import { useAllocations } from '../state/useAllocations';
 import { ChainBadge, EmptyState, SourceTag, Stepper } from '../ui/common';
 import { formatDistance } from '../ui/format';
 import { AlertIcon } from '../ui/icons';
-import { OfferNote } from './ItemCard';
+import { OfferNote, productLabel, UnitPriceText } from './ItemCard';
 
 const VIEW_LABEL: Record<ViewMode, string> = {
   split: 'Per product',
@@ -30,13 +29,12 @@ function GroupLine({ item, line, today }: { item: ListItem; line: PriceLine; tod
   const dispatch = useDispatch();
   const { product } = line;
   return (
-    <li className={item.checked ? 'buy checked' : 'buy'}>
+    <li className={['buy', item.checked ? 'checked' : '', line.offer ? 'has-deal' : ''].filter(Boolean).join(' ')}>
       <input type="checkbox" className="check" checked={item.checked} onChange={() => dispatch({ type: 'toggleChecked', id: item.id })} aria-label={`${product.name} afvinken`} />
       <div className="buy-text">
         <span className="buy-name">
           {line.count > 1 && <strong>{line.count}× </strong>}
-          {product.name}
-          {(product.sizeText || product.quantity) && <span className="muted"> · {product.sizeText || formatQuantity(product.quantity!)}</span>}
+          {productLabel(product)}
         </span>
         <OfferNote line={line} today={today} />
         {line.certainty === 'unsure' && (
@@ -45,13 +43,13 @@ function GroupLine({ item, line, today }: { item: ListItem; line: PriceLine; tod
           </span>
         )}
         <span className="buy-meta">
-          {line.perUnit && <>{formatUnitPrice(line.perUnit)} · </>}
           <SourceTag source={product.source} prefix="Bron: " />
         </span>
       </div>
       <span className="buy-price">
         {line.offerApplied && line.total < line.regularTotal && <s>{formatEuro(line.regularTotal)}</s>}
         <strong>{formatEuro(line.total)}</strong>
+        <UnitPriceText perUnit={line.perUnit} />
       </span>
     </li>
   );
@@ -60,12 +58,8 @@ function GroupLine({ item, line, today }: { item: ListItem; line: PriceLine; tod
 export function ResultView({ openStores }: { openStores: () => void }) {
   const state = useAppState();
   const dispatch = useDispatch();
-  const { rows, allocationItems, activeChains, catalogs, chainState, pending, today } = useData();
-
-  const chains = useMemo(() => activeChains.filter((chain) => catalogs[chain]), [activeChains, catalogs]);
-  const split = useMemo(() => allocateSplit(allocationItems, chains), [allocationItems, chains]);
-  const singles = useMemo(() => allocateSingle(allocationItems, chains), [allocationItems, chains]);
-  const limited = useMemo(() => allocateMaxStores(allocationItems, chains, state.maxStores), [allocationItems, chains, state.maxStores]);
+  const { rows, activeChains, chainState, pending, today } = useData();
+  const { chains, singles, single, byView, current, worst, saved } = useAllocations();
 
   if (state.items.length === 0) {
     return (
@@ -88,7 +82,7 @@ export function ResultView({ openStores }: { openStores: () => void }) {
       </section>
     );
   }
-  if (chains.length === 0) {
+  if (chains.length === 0 || !current || !single) {
     return (
       <section className="view" aria-label="Slim resultaat">
         <p className="muted center">Prijzen laden…</p>
@@ -96,16 +90,12 @@ export function ResultView({ openStores }: { openStores: () => void }) {
     );
   }
 
-  const single = singles.find((a) => a.chains[0] === state.singleChain) ?? singles[0];
-  const byView: Record<ViewMode, Allocation> = { split, single, max: limited };
-  const current = byView[state.view];
   const rowById = new Map(rows.map((row) => [row.item.id, row]));
-  const worst = worstCaseTotal(allocationItems, chains, current);
-  const saved = savings(allocationItems, chains, current);
   const sizeAdjusted = Math.abs(current.payTotal - current.comparableTotal) > 0.004;
   const usedChains = CHAIN_IDS.filter((chain) => current.chains.includes(chain));
   const nowhere = current.missing.filter((id) => !chains.some((chain) => rowById.get(id)?.comparison?.lines[chain]));
   const elsewhere = current.missing.filter((id) => !nowhere.includes(id));
+  const deals = current.assignments.filter((a) => rowById.get(a.itemId)?.comparison?.lines[a.chain]?.offerApplied).length;
 
   return (
     <section className="view" aria-label="Slim resultaat">
@@ -113,7 +103,7 @@ export function ResultView({ openStores }: { openStores: () => void }) {
         {(Object.keys(VIEW_LABEL) as ViewMode[]).map((view) => (
           <button key={view} type="button" role="tab" aria-selected={state.view === view} className={state.view === view ? 'segment active' : 'segment'} onClick={() => dispatch({ type: 'setView', view })}>
             <span>{view === 'max' ? `Max. ${storeCountText(state.maxStores)}` : VIEW_LABEL[view]}</span>
-            <strong>{formatEuro(byView[view].comparableTotal)}</strong>
+            <strong>{formatEuro(byView[view]?.comparableTotal ?? 0)}</strong>
           </button>
         ))}
       </div>
@@ -211,6 +201,17 @@ export function ResultView({ openStores }: { openStores: () => void }) {
           <strong>Nergens gevonden:</strong> {nowhere.map((id) => rowById.get(id)?.item.text).join(', ')}. Deze producten tellen niet mee in het totaal.
         </div>
       )}
+
+      <div className="total-footer">
+        <div>
+          <span className="total-footer-label">Totaal aan de kassa</span>
+          <span className="muted small">
+            {current.assignments.length} {current.assignments.length === 1 ? 'product' : 'producten'} bij {storeCountText(usedChains.length)}
+            {deals > 0 && ` · ${deals} met aanbieding`}
+          </span>
+        </div>
+        <strong className="total-footer-value">{formatEuro(current.payTotal)}</strong>
+      </div>
     </section>
   );
 }

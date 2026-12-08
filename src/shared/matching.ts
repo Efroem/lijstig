@@ -35,7 +35,7 @@ const MODIFIER_WORDS = new Set(['met', 'zonder']);
  */
 const FLAVOR_STEMS = new Set(
   // Geen "chocolade": bij hagelslag of pasta is dat geen smaakvariant maar het product zelf.
-  ['choco', 'aardbei', 'vanille', 'framboos', 'perzik', 'mango', 'karamel', 'hazelnoot', 'kers', 'cappuccino', 'mokka', 'yoghurt', 'kwark', 'light', 'zero'].map(stem),
+  ['choco', 'aardbei', 'vanille', 'framboos', 'perzik', 'mango', 'karamel', 'hazelnoot', 'kers', 'cappuccino', 'mokka', 'yoghurt', 'kwark', 'light', 'zero', 'zoet', 'salade'].map(stem),
 );
 
 const SHORT_HEADS = new Set(['ei', 'ui']);
