@@ -7,17 +7,19 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { aldiImage, aldiName, categoryUrlsFromSitemap, parseCategoryPage, parseOffersPage } from '../pipeline/adapters/aldi';
-import { mapDetailresultOffers } from '../pipeline/adapters/detailresult';
-import { parseHoogvlietOffers } from '../pipeline/adapters/hoogvliet';
-import { ADAPTERS } from '../pipeline/adapters/index';
-import { collectPromotions, detailProducts, isStorePromotion, mapJumboProducts, toOfferRow } from '../pipeline/adapters/jumbo';
-import { parseLidlOffers } from '../pipeline/adapters/lidl';
-import { extractNextData, extractNuxtData, toLocalDate, toLocalEndDate } from '../pipeline/adapters/shared';
-import { isUnavailable } from '../pipeline/adapters/types';
-import { mapVomarProduct, vomarQuantity } from '../pipeline/adapters/vomar';
+import { aldiImage, aldiName, categoryUrlsFromSitemap, parseCategoryPage, parseOffersPage } from '../pipeline/chains/aldi';
+import { categoryLinks, collectListProducts, listProductToRow as listProductRow, mapDetailresultOffers } from '../pipeline/chains/detailresult';
+import { hoogvlietImageIndex, parseHoogvlietOffers } from '../pipeline/chains/hoogvliet';
+import { SOURCES } from '../pipeline/chains/index';
+import { buildCatalog, catalogOfferProducts, collectPromotions, detailProducts, isStorePromotion, listProductToRow, mapJumboProducts, parseListPage, quantityFromUnitPrice, toOfferRow } from '../pipeline/chains/jumbo';
+import { parseLidlOffers } from '../pipeline/chains/lidl';
+import { extractNextData, extractNuxtData, toLocalDate, toLocalEndDate } from '../pipeline/lib/page';
+import { parseSparTiles } from '../pipeline/chains/spar';
+import { isUnavailable } from '../pipeline/chains/types';
+import { parseSitemap } from '../pipeline/lib/sitemap';
+import { mapVomarProduct, vomarQuantity } from '../pipeline/chains/vomar';
 import { mapCheckjebonProducts } from '../pipeline/sources/checkjebon';
-import { classifyStore, mapStores } from '../pipeline/stores/overpass';
+import { classifyStore, mapStores } from '../pipeline/sources/overpass';
 import { CHAIN_IDS } from '../src/shared/chains';
 
 const FIXTURES = fileURLToPath(new URL('./fixtures', import.meta.url));
@@ -277,7 +279,7 @@ describe('filialen', () => {
 describe('adapters', () => {
   it('heeft voor elke supermarkt een adapter met een bron of een uitleg', () => {
     for (const chain of CHAIN_IDS) {
-      const adapter = ADAPTERS[chain];
+      const adapter = SOURCES[chain];
       expect(adapter.chain).toBe(chain);
       if (isUnavailable(adapter.products)) expect(adapter.products.unavailable.length).toBeGreaterThan(20);
       else expect(typeof adapter.products.fetch).toBe('function');
@@ -287,9 +289,9 @@ describe('adapters', () => {
   });
 
   it('is eerlijk over ketens zonder bron voor aanbiedingen', () => {
-    const without = CHAIN_IDS.filter((chain) => isUnavailable(ADAPTERS[chain].offers));
+    const without = CHAIN_IDS.filter((chain) => isUnavailable(SOURCES[chain].offers));
     expect(without).toEqual(['ah', 'plus', 'vomar', 'spar']);
-    expect(CHAIN_IDS.every((chain) => !isUnavailable(ADAPTERS[chain].products))).toBe(true);
+    expect(CHAIN_IDS.every((chain) => !isUnavailable(SOURCES[chain].products))).toBe(true);
   });
 });
 
@@ -340,5 +342,107 @@ describe('Jumbo, formaat december 2026', () => {
 
   it('leest het oude formaat nog steeds', () => {
     expect(mapJumboProducts(detailProducts(json('jumbo-detail.json'), '3023487'))).toHaveLength(1);
+  });
+});
+
+describe('Jumbo: productoverzicht', () => {
+  const page = parseListPage(fixture('jumbo-list.html'));
+
+  it('leest het totaal en de producten van een overzichtspagina', () => {
+    expect(page.count).toBe(17484);
+    expect(page.products).toHaveLength(3);
+  });
+
+  it('zet producten om met prijs, foto en een inhoud afgeleid uit de prijs per eenheid', () => {
+    const catalog = buildCatalog([page], '2026-12-08T10:00:00Z');
+    expect(catalog.rows[0]).toMatchObject({
+      id: 'jumbo-dole-bananen-5-stuks-532148ZK',
+      name: 'Jumbo Dole Bananen 5 Stuks',
+      price: 1.99,
+      quantity: { amount: 5, kind: 'st' },
+    });
+    expect(catalog.rows[0].image).toMatch(/^https:\/\/www\.jumbo\.com\/dam-images\//);
+    // De actie op het kipfilet wordt gekoppeld via het actienummer.
+    expect(catalog.promotions['3013668']).toEqual(['jumbo-scharrel-kipfilet-120-g-714364STK']);
+    expect(catalogOfferProducts(catalog, '3013668')[0]).toMatchObject({ productId: 'jumbo-scharrel-kipfilet-120-g-714364STK', regularPrice: 2.89 });
+  });
+
+  it('rekent prijs per eenheid om naar een inhoud', () => {
+    expect(quantityFromUnitPrice(289, { price: 2408, unit: 'kg' })).toEqual({ amount: 120, kind: 'g' });
+    expect(quantityFromUnitPrice(199, { price: 40, unit: 'pieces' })).toEqual({ amount: 5, kind: 'st' });
+    expect(quantityFromUnitPrice(129, { price: 86, unit: 'l' })).toEqual({ amount: 1500, kind: 'ml' });
+    expect(quantityFromUnitPrice(199, { price: 70, unit: 'pieces' })).toBeNull();
+    expect(quantityFromUnitPrice(199, null)).toBeNull();
+  });
+
+  it('slaat producten over die uit het assortiment zijn', () => {
+    expect(listProductToRow({ title: 'Oud', link: '/producten/oud-1', price: { price: 100 }, availability: { reason: 'DELISTED' } })).toBeNull();
+  });
+});
+
+describe('Dirk en DekaMarkt: categoriepagina’s', () => {
+  it('leest producten met gewone prijs en foto (Dirk)', () => {
+    const rows = collectListProducts(extractNuxtData(fixture('dirk-category.html'))).map(listProductRow);
+    expect(rows[0]).toEqual({
+      id: '6091',
+      name: 'Kanzi Appelen',
+      brand: 'Kanzi',
+      sizeText: '1.5 kg',
+      price: 3.69,
+      link: '/boodschappen/aardappelen-groente-fruit/fruit/kanzi%20appelen/6091',
+      image: 'https://web-fileserver.dirk.nl/artikelen/106385_1_342343_638318439538255464.png?width=240',
+    });
+  });
+
+  it('leest producten van DekaMarkt in hetzelfde formaat', () => {
+    const rows = collectListProducts(extractNuxtData(fixture('dekamarkt-category.html'))).map(listProductRow);
+    expect(rows[0]).toMatchObject({ id: '92261', name: 'Kinderappeltjes verpakt', price: 3.49 });
+    expect(rows[0]?.image).toMatch(/^https:\/\/web-fileserver\.dekamarkt\.nl\/artikelen\/.+\?width=240$/);
+  });
+
+  it('vindt afdelingen en subcategorieën, maar geen productpagina’s', () => {
+    const links = categoryLinks(fixture('dirk-category.html'), '/boodschappen');
+    expect(links.departments).toEqual(['/boodschappen/aardappelen-groente-fruit']);
+    expect(links.subcategories).toContain('/boodschappen/aardappelen-groente-fruit/fruit');
+    expect(links.subcategories.every((l) => l.split('/').length === 4)).toBe(true);
+  });
+});
+
+describe('Spar: producttegels', () => {
+  it('leest naam, inhoud, prijs en foto', () => {
+    const rows = parseSparTiles(fixture('spar-category.html'));
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toMatchObject({
+      id: 'fyffes-bananen-182907/',
+      name: 'Fyffes bananen',
+      sizeText: '200 gram',
+      quantity: { amount: 200, kind: 'g' },
+      price: 0.47,
+      image: 'https://media.spar.nl/product/fyffes-bananen-1-Kilogram-182907-2242.jpg',
+    });
+  });
+});
+
+describe('Hoogvliet: foto’s uit de sitemap', () => {
+  const lookup = hoogvlietImageIndex(parseSitemap(fixture('hoogvliet-sitemap.xml')).entries);
+
+  it('koppelt op de naam, met of zonder merk ervoor', () => {
+    expect(lookup('hoogvliet-casino-wit')).toBe('https://static.hoogvliet.nl/ecom/product/980498000.jpg');
+    expect(lookup('casino-wit')).toBe('https://static.hoogvliet.nl/ecom/product/980498000.jpg');
+    // Checkjebon zet soms een volgnummer achter dubbele namen.
+    expect(lookup('casino-wit2')).toBe('https://static.hoogvliet.nl/ecom/product/980498000.jpg');
+  });
+
+  it('geeft geen foto bij een onbekende of dubbelzinnige naam', () => {
+    expect(lookup('bestaat-niet')).toBeNull();
+    // "kip-amp-ei" hoort bij zowel bami als nasi.
+    expect(lookup('kip-amp-ei')).toBeNull();
+  });
+});
+
+describe('DekaMarkt: afdelingsnamen met haakjes', () => {
+  it('neemt ook "vlees(waren)-vis-vega" mee', () => {
+    const html = '<a href="/producten/vlees(waren)-vis-vega">x</a><a href="/producten/vlees(waren)-vis-vega/rookworst">y</a>';
+    expect(categoryLinks(html, '/producten')).toEqual({ departments: ['/producten/vlees(waren)-vis-vega'], subcategories: ['/producten/vlees(waren)-vis-vega/rookworst'] });
   });
 });

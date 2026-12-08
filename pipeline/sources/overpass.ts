@@ -2,7 +2,7 @@
 
 import type { ChainId } from '../../src/shared/chains.ts';
 import { distanceKm } from '../../src/shared/geo.ts';
-import type { FetchResult } from '../adapters/types.ts';
+import type { FetchResult } from '../chains/types.ts';
 import type { StoredStore } from '../db.ts';
 import type { Http } from '../http.ts';
 

@@ -1,4 +1,10 @@
-/** Gezamenlijke interface voor alle supermarkt-adapters. */
+/**
+ * Gezamenlijke interface voor alle supermarkten.
+ *
+ * Per keten is er een bron voor het assortiment (bij voorkeur de eigen webwinkel: actuele prijzen
+ * en foto's), eventueel een terugvalbron (de open dataset van Checkjebon) en een bron voor de
+ * aanbiedingen. Faalt een bron, dan blijft de vorige data staan; de rest loopt gewoon door.
+ */
 
 import type { ChainId } from '../../src/shared/chains.ts';
 import type { Mechanism } from '../../src/shared/promo.ts';
@@ -15,6 +21,7 @@ export interface ProductRow {
   sizeText: string;
   /** Gestructureerde inhoud, als de bron die levert; anders wordt sizeText/naam geparsed. */
   quantity?: Quantity | null;
+  /** Gewone prijs per verpakking (zonder actie). */
   price: number;
   /** Pad achter het url-voorvoegsel van de keten; weglaten als het gelijk is aan `id`. */
   link?: string | null;
@@ -56,16 +63,22 @@ export interface FetchResult<T> {
   urlPrefix?: string | null;
 }
 
-export interface AdapterContext {
+export interface RunContext {
   http: Http;
   checkjebon: CheckjebonSource;
-  /** Map waarin een adapter tussenresultaten mag bewaren tussen verversingen. */
+  /** Map waarin een bron tussenresultaten mag bewaren tussen runs. */
   cacheDir: string;
+  now: Date;
   log(message: string): void;
+  /**
+   * Eén keer uitvoeren per run en het resultaat delen. Zo crawlt een keten haar webwinkel één
+   * keer voor zowel het assortiment als de aanbiedingen.
+   */
+  memo<T>(key: string, work: () => Promise<T>): Promise<T>;
 }
 
 export interface Dataset<T> {
-  fetch(context: AdapterContext): Promise<FetchResult<T>>;
+  fetch(context: RunContext): Promise<FetchResult<T>>;
   /** Kanttekening bij deze bron, voor in de interface. */
   note?: string;
 }
@@ -75,9 +88,11 @@ export interface Unavailable {
   unavailable: string;
 }
 
-export interface ChainAdapter {
+export interface ChainSource {
   chain: ChainId;
   products: Dataset<ProductRow> | Unavailable;
+  /** Wordt gebruikt als de eigen bron faalt; de interface meldt dat dan. */
+  productsFallback?: Dataset<ProductRow>;
   offers: Dataset<OfferRow> | Unavailable;
 }
 

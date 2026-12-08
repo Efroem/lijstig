@@ -17,8 +17,8 @@ import {
 } from '../src/shared/types.ts';
 import { isPlausibleProduct } from '../src/shared/plausible.ts';
 import { parseQuantity, sameQuantity, type Quantity } from '../src/shared/units.ts';
-import { ADAPTERS } from './adapters/index.ts';
-import { isUnavailable, type Dataset, type Unavailable } from './adapters/types.ts';
+import { SOURCES } from './chains/index.ts';
+import { isUnavailable, type Dataset, type Unavailable } from './chains/types.ts';
 import type { Db, DatasetState, StoredOffer, StoredProduct } from './db.ts';
 
 const MAX_NAMED_PRODUCTS = 6;
@@ -53,7 +53,7 @@ function localDate(date: Date): string {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(date);
 }
 
-function status<T>(state: DatasetState | null, dataset: Dataset<T> | Unavailable | undefined, count: number): DatasetStatus {
+function status<T>(state: DatasetState | null, dataset: Dataset<T> | Unavailable | undefined, count: number, images?: number): DatasetStatus {
   if (!dataset) return { available: false, count: 0, source: null, reason: 'Voor deze supermarkt is nog geen bron gekoppeld.' };
   if (isUnavailable(dataset)) return { available: false, count: 0, source: null, reason: dataset.unavailable };
   if (!state?.source) {
@@ -64,7 +64,9 @@ function status<T>(state: DatasetState | null, dataset: Dataset<T> | Unavailable
       reason: state?.lastError ? `Ophalen is mislukt: ${state.lastError}` : 'Nog niet opgehaald.',
     };
   }
-  const result: DatasetStatus = { available: true, count, source: state.source, note: dataset.note };
+  const result: DatasetStatus = { available: true, count, source: state.source, note: dataset.note, ...(images !== undefined ? { images } : {}) };
+  // Geslaagd, maar via de terugvalbron: dat melden in plaats van de beschrijving van de eigen bron.
+  if (state.ok && state.lastError) result.note = state.lastError;
   if (!state.ok) {
     result.stale = true;
     result.reason = `Laatste verversing is mislukt (${state.lastError ?? 'onbekende fout'}); dit is de vorige data.`;
@@ -156,7 +158,7 @@ export function exportData(db: Db, outDir: string, now: Date = new Date()): Meta
   const chains = {} as MetaFile['chains'];
 
   for (const chain of CHAIN_IDS) {
-    const adapter = ADAPTERS[chain];
+    const adapter = SOURCES[chain];
     const productState = db.dataset(chain, 'products');
     const offerState = db.dataset(chain, 'offers');
     // Ook bij het exporteren filteren, zodat oudere cache-inhoud meteen schoon is.
@@ -190,7 +192,7 @@ export function exportData(db: Db, outDir: string, now: Date = new Date()): Meta
     writeJson(join(outDir, `products-${chain}.json`), file);
 
     chains[chain] = {
-      products: status(productState, adapter?.products, products.length),
+      products: status(productState, adapter?.products, products.length, tuples.filter((t) => t[9]).length),
       offers: status(offerState, adapter?.offers, linked.length),
     };
   }

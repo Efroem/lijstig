@@ -175,16 +175,16 @@ export class Db {
     }
   }
 
-  private markOk(chain: string, kind: DatasetKind, count: number, source: SourceInfo, fetchedAt: string, urlPrefix: string | null): void {
+  private markOk(chain: string, kind: DatasetKind, count: number, source: SourceInfo, fetchedAt: string, urlPrefix: string | null, warning: string | null = null): void {
     this.db
       .prepare(
         `INSERT INTO datasets (chain, kind, ok, count, source_id, source_label, source_url, source_updated_at, fetched_at, url_prefix, last_attempt_at, last_error)
-         VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+         VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT (chain, kind) DO UPDATE SET ok = 1, count = excluded.count, source_id = excluded.source_id,
            source_label = excluded.source_label, source_url = excluded.source_url, source_updated_at = excluded.source_updated_at,
-           fetched_at = excluded.fetched_at, url_prefix = excluded.url_prefix, last_attempt_at = excluded.last_attempt_at, last_error = NULL`,
+           fetched_at = excluded.fetched_at, url_prefix = excluded.url_prefix, last_attempt_at = excluded.last_attempt_at, last_error = excluded.last_error`,
       )
-      .run(chain, kind, count, source.id, source.label, source.url, source.updatedAt ?? null, fetchedAt, urlPrefix, fetchedAt);
+      .run(chain, kind, count, source.id, source.label, source.url, source.updatedAt ?? null, fetchedAt, urlPrefix, fetchedAt, warning);
   }
 
   /** Legt een mislukte verversing vast; de bestaande data blijft staan. */
@@ -198,7 +198,7 @@ export class Db {
   }
 
   /** Vervangt het assortiment van een keten in één transactie. */
-  replaceProducts(chain: ChainId, rows: (Omit<StoredProduct, 'chain' | 'sourceId' | 'fetchedAt' | 'image'> & { image?: string | null })[], source: SourceInfo, fetchedAt: string, urlPrefix: string | null): void {
+  replaceProducts(chain: ChainId, rows: (Omit<StoredProduct, 'chain' | 'sourceId' | 'fetchedAt' | 'image'> & { image?: string | null })[], source: SourceInfo, fetchedAt: string, urlPrefix: string | null, warning: string | null = null): void {
     this.transaction(() => {
       const previous = new Map<string, number>();
       for (const row of this.db.prepare('SELECT id, price FROM products WHERE chain = ?').all(chain) as Row[]) {
@@ -214,7 +214,7 @@ export class Db {
         insert.run(chain, row.id, row.name, row.brand, row.sizeText, row.amount, row.kind, row.price, row.link, row.ean, row.image ?? null, source.id, fetchedAt);
         if (previous.get(row.id) !== row.price) history.run(chain, row.id, row.price, source.id, fetchedAt);
       }
-      this.markOk(chain, 'products', rows.length, source, fetchedAt, urlPrefix);
+      this.markOk(chain, 'products', rows.length, source, fetchedAt, urlPrefix, warning);
     });
   }
 

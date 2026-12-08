@@ -5,7 +5,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { FetchResult, ProductRow } from '../adapters/types.ts';
+import type { FetchResult, ProductRow } from '../chains/types.ts';
 import type { Http } from '../http.ts';
 
 const DATA_URL = 'https://raw.githubusercontent.com/supermarkt/checkjebon/main/data/supermarkets.json';

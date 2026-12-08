@@ -5,8 +5,10 @@
  */
 
 import { parsePromoLabel, type Mechanism } from '../../src/shared/promo.ts';
-import { checkjebonProducts, extractNextData } from './shared.ts';
-import type { ChainAdapter, OfferRow } from './types.ts';
+import { extractNextData } from '../lib/page.ts';
+import { fetchSitemap, type SitemapEntry } from '../lib/sitemap.ts';
+import { checkjebonProducts } from './checkjebon.ts';
+import type { ChainSource, OfferRow, ProductRow, RunContext } from './types.ts';
 
 const OFFERS_URL = 'https://hoogvliet.nl/aanbiedingen';
 
@@ -125,9 +127,42 @@ export function parseHoogvlietOffers(html: string): OfferRow[] {
   return rows;
 }
 
-export const hoogvliet: ChainAdapter = {
+/**
+ * Koppelt foto's uit de catalogussitemap aan de producten uit Checkjebon. De sitemap-adressen zijn
+ * "<merk>-<naam>-<artikelnummer>"; Checkjebon kent de naamslug (soms met een volgnummer erachter).
+ */
+export function hoogvlietImageIndex(entries: readonly SitemapEntry[]): (slug: string) => string | null {
+  const exact = new Map<string, string>();
+  const bySuffix = new Map<string, string | null>();
+  for (const entry of entries) {
+    const match = entry.loc.match(/^https:\/\/hoogvliet\.nl\/([a-z0-9-]+)-\d{9}$/);
+    const image = entry.images[0];
+    if (!match || !image) continue;
+    exact.set(match[1], image);
+    const parts = match[1].split('-');
+    for (let i = 1; i < parts.length; i++) {
+      const key = parts.slice(i).join('-');
+      // Hoort hetzelfde achtervoegsel bij meerdere producten, dan is het niet bruikbaar.
+      bySuffix.set(key, bySuffix.has(key) && bySuffix.get(key) !== image ? null : image);
+    }
+  }
+  return (slug: string) => {
+    const clean = slug.replace(/(?<=[a-z])\d+$/, '');
+    return exact.get(clean) ?? bySuffix.get(clean) ?? null;
+  };
+}
+
+async function addSitemapImages(rows: ProductRow[], context: RunContext): Promise<ProductRow[]> {
+  const lookup = hoogvlietImageIndex(await fetchSitemap(context.http, 'https://hoogvliet.nl/sitemap-catalog.xml'));
+  return rows.map((row) => ({ ...row, image: row.image ?? lookup(row.link || row.id) }));
+}
+
+export const hoogvliet: ChainSource = {
   chain: 'hoogvliet',
-  products: checkjebonProducts('hoogvliet'),
+  products: checkjebonProducts('hoogvliet', {
+    note: 'Prijs uit de open dataset van Checkjebon.nl; foto\'s uit de catalogus van hoogvliet.nl (niet voor elk product).',
+    enrich: addSitemapImages,
+  }),
   offers: {
     note: 'Acties gelden vaak voor een groep producten; die staat als één actieproduct in de lijst.',
     fetch: async (context) => {

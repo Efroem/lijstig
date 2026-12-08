@@ -148,7 +148,8 @@ function LocationPicker() {
 
 function statusText(status: DatasetStatus, what: string): string {
   if (!status.available) return `geen ${what}`;
-  return `${status.count.toLocaleString('nl-NL')} ${what}`;
+  const photos = status.images !== undefined && status.count > 0 ? `, ${Math.round((status.images / status.count) * 100)}% met foto` : '';
+  return `${status.count.toLocaleString('nl-NL')} ${what}${photos}`;
 }
 
 function ChainRow({ chain }: { chain: ChainId }) {

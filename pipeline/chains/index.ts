@@ -8,11 +8,11 @@ import { jumbo } from './jumbo.ts';
 import { lidl } from './lidl.ts';
 import { plus } from './plus.ts';
 import { spar } from './spar.ts';
-import type { ChainAdapter } from './types.ts';
+import type { ChainSource } from './types.ts';
 import { vomar } from './vomar.ts';
 
-/** Eén adapter per supermarkt. Een bron vervangen of een keten toevoegen gebeurt alleen hier. */
-export const ADAPTERS: Record<ChainId, ChainAdapter> = {
+/** Eén bron per supermarkt. Een bron vervangen of een keten toevoegen gebeurt alleen hier. */
+export const SOURCES: Record<ChainId, ChainSource> = {
   ah,
   jumbo,
   lidl,

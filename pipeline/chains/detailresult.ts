@@ -6,8 +6,9 @@
  */
 
 import { parsePromoLabel, type Mechanism } from '../../src/shared/promo.ts';
-import { extractNuxtData } from './shared.ts';
-import type { Dataset, OfferProductRow, OfferRow } from './types.ts';
+import { crawl } from '../lib/crawl.ts';
+import { extractNuxtData } from '../lib/page.ts';
+import type { Dataset, OfferProductRow, OfferRow, ProductRow } from './types.ts';
 
 interface RawOfferProduct {
   productId?: number;
@@ -166,6 +167,102 @@ export function mapDetailresultOffers(root: unknown, offersUrl: string, imageBas
     }
   }
   return rows;
+}
+
+// ---- Assortiment uit de afdelings- en subcategoriepagina's ----
+
+interface ListProduct {
+  productId?: number;
+  headerText?: string;
+  packaging?: string;
+  image?: string;
+  url?: string;
+  brand?: string;
+  price?: { normalPrice?: number; offerPrice?: number; isOffer?: boolean } | null;
+}
+
+/** Alle producten met prijs in de paginadata van een categoriepagina. */
+export function collectListProducts(root: unknown): ListProduct[] {
+  const found: ListProduct[] = [];
+  const seen = new Set<unknown>();
+  const walk = (value: unknown): void => {
+    if (value === null || typeof value !== 'object' || seen.has(value)) return;
+    seen.add(value);
+    if (Array.isArray(value)) {
+      value.forEach(walk);
+      return;
+    }
+    const object = value as Record<string, unknown>;
+    const price = object.price as ListProduct['price'];
+    if (typeof object.productId === 'number' && typeof object.headerText === 'string' && price && typeof price === 'object' && typeof price.normalPrice === 'number') {
+      found.push(object as ListProduct);
+      return;
+    }
+    Object.values(object).forEach(walk);
+  };
+  walk(root);
+  return found;
+}
+
+/** Foto in een klein formaat; "artikelen%2F123.png" wordt "artikelen/123.png?width=240". */
+export function listImage(url: string | undefined): string | null {
+  if (!url?.startsWith('https://')) return null;
+  const clean = url.replace(/%2F/gi, '/').split('?')[0];
+  return `${clean}?width=240`;
+}
+
+export function listProductToRow(product: ListProduct): ProductRow | null {
+  const price = product.price?.normalPrice;
+  if (!product.productId || !product.headerText || typeof price !== 'number' || price <= 0) return null;
+  return {
+    id: String(product.productId),
+    name: product.headerText.trim(),
+    brand: product.brand?.trim() || null,
+    sizeText: product.packaging?.trim() ?? '',
+    price,
+    link: product.url ?? '',
+    image: listImage(product.image),
+  };
+}
+
+/** Links naar afdelingen (/root/a) en subcategorieën (/root/a/b) op een pagina. */
+export function categoryLinks(html: string, rootPath: string): { departments: string[]; subcategories: string[] } {
+  const departments = new Set<string>();
+  const subcategories = new Set<string>();
+  const pattern = new RegExp(`href="(${rootPath}/[a-z0-9()%._-]+(?:/[a-z0-9()%._-]+)?)"`, 'g');
+  for (const match of html.matchAll(pattern)) {
+    const path = match[1];
+    if (path.split('/').length === 3) departments.add(path);
+    else subcategories.add(path);
+  }
+  return { departments: [...departments], subcategories: [...subcategories] };
+}
+
+/** Crawlt het hele assortiment: startpagina → afdelingen → subcategorieën. */
+export function detailresultProducts(origin: string, rootPath: string, label: string): Dataset<ProductRow> {
+  return {
+    note: `Actuele prijs en foto van ${label}.`,
+    fetch: async (context) => {
+      const start = categoryLinks(await context.http.text(origin + rootPath), rootPath);
+      if (start.departments.length < 5) throw new Error(`${label}: maar ${start.departments.length} afdelingen gevonden`);
+      const rows = new Map<string, ProductRow>();
+      const add = (html: string) => {
+        for (const product of collectListProducts(extractNuxtData<unknown>(html))) {
+          const row = listProductToRow(product);
+          if (row && !rows.has(row.id)) rows.set(row.id, row);
+        }
+      };
+      const subcategories = new Set(start.subcategories);
+      const departments = await crawl(context, start.departments.map((path) => origin + path), (html) => {
+        add(html);
+        return categoryLinks(html, rootPath).subcategories;
+      }, { label, maxFailureRatio: 0.2 });
+      for (const list of departments.results) for (const path of list) subcategories.add(path);
+      if (subcategories.size < 20) throw new Error(`${label}: maar ${subcategories.size} subcategorieën gevonden`);
+      await crawl(context, [...subcategories].map((path) => origin + path), (html) => add(html), { label, maxFailureRatio: 0.1 });
+      return { rows: [...rows.values()], source: { id: label, label, url: origin + rootPath }, urlPrefix: origin };
+    },
+  };
 }
 
 export function detailresultOffers(origin: string, label: string): Dataset<OfferRow> {

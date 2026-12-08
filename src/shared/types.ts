@@ -122,6 +122,8 @@ export interface DatasetStatus {
   stale?: boolean;
   /** Aanvullende kanttekening bij de bron. */
   note?: string;
+  /** Aantal producten met een foto. */
+  images?: number;
 }
 
 export interface MetaFile {

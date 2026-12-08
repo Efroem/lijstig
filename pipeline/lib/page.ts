@@ -1,17 +1,4 @@
-/** Hulpfuncties die meerdere adapters gebruiken. */
-
-import type { Dataset, ProductRow } from './types.ts';
-
-export const CHECKJEBON_NOTE =
-  'Prijs uit de open dataset van Checkjebon.nl (dagelijks opgehaald bij de webwinkel). Kan een dag achterlopen en soms een actieprijs zijn.';
-
-/** Assortiment uit de Checkjebon-dataset. */
-export function checkjebonProducts(code: string, note = CHECKJEBON_NOTE): Dataset<ProductRow> {
-  return {
-    note,
-    fetch: (context) => context.checkjebon.products(code),
-  };
-}
+/** Gegevens uit webpagina's halen: ingebedde paginadata, datums en HTML-tekst. */
 
 /** Haalt de JSON uit `<script id="__NEXT_DATA__">`. */
 export function extractNextData<T>(html: string): T {

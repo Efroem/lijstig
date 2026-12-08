@@ -4,8 +4,8 @@
  */
 
 import { parsePromoLabel, type Mechanism } from '../../src/shared/promo.ts';
-import { extractNextData } from './shared.ts';
-import type { AdapterContext, ChainAdapter, FetchResult, OfferRow, ProductRow } from './types.ts';
+import { extractNextData } from '../lib/page.ts';
+import type { RunContext, ChainSource, FetchResult, OfferRow, ProductRow } from './types.ts';
 
 const ORIGIN = 'https://www.aldi.nl';
 const SITEMAP_URL = `${ORIGIN}/sitemaps/.aldi-nord-sitemap-pages.xml`;
@@ -104,7 +104,7 @@ export function parseCategoryPage(html: string): ProductRow[] {
   return rows;
 }
 
-async function fetchProducts(context: AdapterContext): Promise<FetchResult<ProductRow>> {
+async function fetchProducts(context: RunContext): Promise<FetchResult<ProductRow>> {
   const urls = categoryUrlsFromSitemap(await context.http.text(SITEMAP_URL));
   if (urls.length < 20) throw new Error(`Aldi-sitemap gaf maar ${urls.length} categorieën`);
   const byId = new Map<string, ProductRow>();
@@ -171,7 +171,7 @@ export function parseOffersPage(html: string): OfferRow[] {
   return rows;
 }
 
-export const aldi: ChainAdapter = {
+export const aldi: ChainSource = {
   chain: 'aldi',
   products: {
     note: 'Prijs van aldi.nl, opgehaald per categoriepagina. Aldi toont online niet het hele winkelassortiment.',

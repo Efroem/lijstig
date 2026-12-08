@@ -59,23 +59,26 @@ Disallow: /mijn/`);
 describe('isDue', () => {
   const at = (iso: string) => new Date(iso);
 
-  it('ververst als er nog niets is of de data te oud is', () => {
+  it('haalt het assortiment elke kalenderdag opnieuw op', () => {
     expect(isDue('products', null, at('2026-11-09T07:00:00Z'))).toBe(true);
-    expect(isDue('products', '2026-11-08T07:00:00Z', at('2026-11-09T07:00:00Z'))).toBe(true);
-    expect(isDue('products', '2026-11-09T01:00:00Z', at('2026-11-09T07:00:00Z'))).toBe(false);
-    expect(isDue('stores', '2026-11-05T07:00:00Z', at('2026-11-09T07:00:00Z'))).toBe(false);
-    expect(isDue('stores', '2026-11-01T07:00:00Z', at('2026-11-09T07:00:00Z'))).toBe(true);
+    // Gisteravond opgehaald, nu is het een nieuwe dag (Nederlandse tijd).
+    expect(isDue('products', '2026-11-08T21:00:00Z', at('2026-11-09T06:30:00Z'))).toBe(true);
+    // Vanochtend al opgehaald: de tweede run van de dag slaat het over.
+    expect(isDue('products', '2026-11-09T06:30:00Z', at('2026-11-09T11:30:00Z'))).toBe(false);
+    // Na 12 uur toch opnieuw.
+    expect(isDue('products', '2026-11-09T06:00:00Z', at('2026-11-09T19:00:00Z'))).toBe(true);
   });
 
-  it('haalt aanbiedingen altijd op op de dag dat de actieweek ingaat', () => {
-    // Woensdag 11 november 2026, 06:00 in Nederland; de vorige verversing was dinsdagavond laat.
-    const wednesdayMorning = at('2026-11-11T05:00:00Z');
-    const tuesdayEvening = '2026-11-10T21:00:00Z';
-    expect(isDue('offers', tuesdayEvening, wednesdayMorning, 3)).toBe(true);
-    // Een keten met een actieweek vanaf maandag hoeft dan nog niet.
-    expect(isDue('offers', tuesdayEvening, wednesdayMorning, 1)).toBe(false);
-    // Al opgehaald op de dag zelf: niet nog een keer.
-    expect(isDue('offers', '2026-11-11T02:00:00Z', wednesdayMorning, 3)).toBe(false);
+  it('ververst aanbiedingen na 6 uur en op de dag dat de actieweek ingaat', () => {
+    expect(isDue('offers', '2026-11-11T06:30:00Z', at('2026-11-11T11:30:00Z'))).toBe(false);
+    expect(isDue('offers', '2026-11-11T05:00:00Z', at('2026-11-11T11:30:00Z'))).toBe(true);
+    // Dinsdagavond 22:00 opgehaald; woensdag 00:30 (Nederlandse tijd) begint de nieuwe actieweek.
+    expect(isDue('offers', '2026-11-10T21:00:00Z', at('2026-11-10T23:30:00Z'), 3)).toBe(true);
+  });
+
+  it('haalt filialen wekelijks op', () => {
+    expect(isDue('stores', '2026-11-05T07:00:00Z', at('2026-11-09T07:00:00Z'))).toBe(false);
+    expect(isDue('stores', '2026-11-01T07:00:00Z', at('2026-11-09T07:00:00Z'))).toBe(true);
   });
 });
 

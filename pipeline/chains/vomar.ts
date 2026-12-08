@@ -5,7 +5,7 @@
 
 import { normalize } from '../../src/shared/normalize.ts';
 import { parseQuantity, type Quantity } from '../../src/shared/units.ts';
-import type { AdapterContext, ChainAdapter, FetchResult, ProductRow } from './types.ts';
+import type { RunContext, ChainSource, FetchResult, ProductRow } from './types.ts';
 
 const GATEWAY = 'https://gateway.vomar.nl';
 /** Bestandsserver van vomar.nl (staat in de configuratie van de site). */
@@ -61,7 +61,7 @@ export function mapVomarProduct(product: VomarProduct, departmentSlug: string): 
   };
 }
 
-async function fetchProducts(context: AdapterContext): Promise<FetchResult<ProductRow>> {
+async function fetchProducts(context: RunContext): Promise<FetchResult<ProductRow>> {
   const { departments } = await context.http.json<{ departments: Department[] }>(`${GATEWAY}/departments`);
   if (!Array.isArray(departments) || departments.length === 0) throw new Error('Vomar: geen afdelingen ontvangen');
   const byId = new Map<string, ProductRow>();
@@ -96,7 +96,7 @@ async function fetchProducts(context: AdapterContext): Promise<FetchResult<Produ
   return { rows: [...byId.values()], source: SOURCE, urlPrefix: 'https://www.vomar.nl/producten/' };
 }
 
-export const vomar: ChainAdapter = {
+export const vomar: ChainSource = {
   chain: 'vomar',
   products: {
     note: 'Prijs rechtstreeks van vomar.nl.',

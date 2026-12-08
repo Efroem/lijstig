@@ -1,13 +1,16 @@
-# Ververst elke ochtend de prijsdata en publiceert de app op GitHub Pages.
+# Ververst de prijsdata en publiceert de app op GitHub Pages.
 # Gratis voor een openbare repository. Zet eenmalig aan: Settings → Pages → Source: GitHub Actions.
 
 name: Data verversen en publiceren
 
 on:
   schedule:
-    # 05:15 UTC = 06:15 (winter) of 07:15 (zomer) Nederlandse tijd. De pipeline haalt aanbiedingen
-    # zelf opnieuw op op de dag dat de actieweek van een keten ingaat.
-    - cron: '15 5 * * *'
+    # 06:30 UTC: na de dagelijkse update van de open dataset (± 06:10 UTC). Dan wordt alles van
+    # vandaag opgehaald: assortiment, prijzen, foto's en aanbiedingen.
+    - cron: '30 6 * * *'
+    # 11:30 en 16:30 UTC: aanbiedingen opnieuw, en alles wat 's ochtends mislukte.
+    - cron: '30 11 * * *'
+    - cron: '30 16 * * *'
   push:
     branches: [main]
   workflow_dispatch:
@@ -29,7 +32,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
 

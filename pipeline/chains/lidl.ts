@@ -3,8 +3,9 @@
  * De aanbiedingenpagina bevat per product een blok JSON in het attribuut `data-grid-data`.
  */
 
-import { checkjebonProducts, decodeHtml, stripTags, toLocalDate } from './shared.ts';
-import type { ChainAdapter, OfferRow } from './types.ts';
+import { decodeHtml, stripTags, toLocalDate } from '../lib/page.ts';
+import { checkjebonProducts } from './checkjebon.ts';
+import type { ChainSource, OfferRow } from './types.ts';
 
 const ORIGIN = 'https://www.lidl.nl';
 const OFFERS_URL = `${ORIGIN}/c/aanbiedingen/a10008785`;
@@ -109,12 +110,11 @@ export function parseLidlOffers(html: string, today: string = toLocalDate(new Da
   return rows;
 }
 
-export const lidl: ChainAdapter = {
+export const lidl: ChainSource = {
   chain: 'lidl',
-  products: checkjebonProducts(
-    'lidl',
-    'Lidl heeft geen volledig online assortiment. Prijs uit de open dataset van Checkjebon.nl (via boodschaapje.nl); de inhoud ontbreekt vaak en de prijs kan achterlopen.',
-  ),
+  products: checkjebonProducts('lidl', {
+    note: 'Lidl heeft geen volledig online assortiment. Prijs uit de open dataset van Checkjebon.nl (via boodschaapje.nl); de inhoud ontbreekt vaak en de prijs kan achterlopen. Foto\'s alleen bij aanbiedingen.',
+  }),
   offers: {
     note: 'Alleen de aanbiedingen die Lidl op de overzichtspagina toont.',
     fetch: async (context) => {
