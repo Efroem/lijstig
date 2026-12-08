@@ -49,7 +49,7 @@ export async function loadCatalog(chain: ChainId): Promise<Catalog> {
   const file = await getJson<ProductFile>(`products-${chain}.json`);
   const products: Product[] = [];
   const byId = new Map<string, Product>();
-  for (const [id, name, sizeText, price, amount, kind, link, sourceIndex, flags] of file.products) {
+  for (const [id, name, sizeText, price, amount, kind, link, sourceIndex, flags, image] of file.products) {
     const url = file.urlPrefix && link !== '' ? file.urlPrefix + (link ?? id) : null;
     const product: Product = {
       chain,
@@ -59,6 +59,7 @@ export async function loadCatalog(chain: ChainId): Promise<Catalog> {
       price,
       quantity: amount !== null && kind !== null ? { amount, kind } : null,
       url,
+      image: image ? (file.imageBase ?? '') + image : null,
       source: file.sources[sourceIndex] ?? file.sources[0] ?? UNKNOWN_SOURCE,
       fromOffer: (flags & FLAG_FROM_OFFER) !== 0,
       ...indexName(name),

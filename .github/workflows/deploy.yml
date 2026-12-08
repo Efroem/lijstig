@@ -11,6 +11,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Alle bronnen opnieuw ophalen, ook als de data nog vers is'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -46,7 +51,7 @@ jobs:
           restore-keys: lijstig-data-
 
       - name: Data verversen
-        run: npm run data:refresh
+        run: npm run data:refresh -- ${{ inputs.force && '--force' || '' }}
 
       - name: Prijscache bewaren
         if: always()

@@ -88,6 +88,24 @@ AH to go, SPAR express, SPAR city en SPAR university. Afhaalpunten tellen ook ni
 - Elke prijs en elke aanbieding wordt met bron en ophaaltijdstip opgeslagen; de app toont beide.
 - Faalt een bron, dan blijft de vorige data uit de cache staan (met de oude datum) en gaat de rest gewoon door.
 
+## Productfoto's
+
+Foto's worden **niet gekopieerd of opgeslagen**: de app slaat alleen het adres op en de browser laadt de
+foto rechtstreeks van de server van de supermarkt (zonder referrer, pas als de foto in beeld komt). De
+rechten op de foto's blijven bij de supermarkt of het merk.
+
+| Bron | Foto's voor |
+|---|---|
+| aldi.nl (Scene7, klein formaat) | hele Aldi-assortiment en Aldi-aanbiedingen |
+| vomar.nl (bestandsserver van de site) | hele Vomar-assortiment |
+| web-fileserver.dirk.nl / .dekamarkt.nl | producten in de aanbieding bij Dirk en DekaMarkt |
+| jumbo.com | producten in de aanbieding bij Jumbo |
+| hoogvliet.nl, lidl.nl | aanbiedingen |
+
+De open dataset van Checkjebon bevat geen foto's. Producten van AH, Plus en Spar, en het gewone
+assortiment van Jumbo, Lidl, Dirk, Hoogvliet en DekaMarkt, hebben daarom geen foto, tenzij ze in de
+aanbieding zijn. De app toont dan een neutraal vlak.
+
 ## Logboek
 
 - **8 december 2026**: Dirk heeft de aanbiedingenpagina omgebouwd (andere veldnamen, actie-id als

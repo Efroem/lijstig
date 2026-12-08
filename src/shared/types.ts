@@ -22,6 +22,8 @@ export interface Product {
   price: number;
   quantity: Quantity | null;
   url: string | null;
+  /** Productfoto, geladen van de server van de supermarkt; null als de bron er geen heeft. */
+  image: string | null;
   source: SourceRef;
   /** Komt alleen uit een aanbieding en is dus tijdelijk verkrijgbaar. */
   fromOffer: boolean;
@@ -37,6 +39,7 @@ export interface OfferProduct {
   sizeText: string;
   regularPrice: number | null;
   promoPrice: number | null;
+  image?: string | null;
 }
 
 export interface Offer {
@@ -67,7 +70,7 @@ export interface Store {
 
 // ---- Bestandsformaten in public/data ----
 
-/** [id, naam, inhoud, prijs, hoeveelheid, eenheid, link (null = id), bronindex, vlaggen] */
+/** [id, naam, inhoud, prijs, hoeveelheid, eenheid, link (null = id), bronindex, vlaggen, foto (achter imageBase)] */
 export type ProductTuple = [
   id: string,
   name: string,
@@ -78,6 +81,7 @@ export type ProductTuple = [
   link: string | null,
   source: number,
   flags: number,
+  image?: string | null,
 ];
 
 export const FLAG_FROM_OFFER = 1;
@@ -87,6 +91,8 @@ export interface ProductFile {
   generatedAt: string;
   /** Voorvoegsel voor productlinks; null als de keten geen productpagina's heeft. */
   urlPrefix: string | null;
+  /** Gemeenschappelijk begin van de foto-adressen in dit bestand. */
+  imageBase?: string;
   sources: SourceRef[];
   products: ProductTuple[];
 }

@@ -23,6 +23,26 @@ import type { Db, DatasetState, StoredOffer, StoredProduct } from './db.ts';
 
 const MAX_NAMED_PRODUCTS = 6;
 
+/** Gemeenschappelijk begin (tot en met de laatste "/") van alle foto-adressen; scheelt veel bytes. */
+export function commonImageBase(images: readonly (string | null | undefined)[]): string {
+  const present = images.filter((i): i is string => Boolean(i));
+  if (present.length < 2) return '';
+  let prefix = present[0];
+  for (const image of present) {
+    let i = 0;
+    while (i < prefix.length && i < image.length && prefix[i] === image[i]) i++;
+    prefix = prefix.slice(0, i);
+    if (!prefix) return '';
+  }
+  return prefix.slice(0, prefix.lastIndexOf('/') + 1);
+}
+
+/** Foto als tiende veld; zonder foto blijft de regel negen velden lang. */
+function withImage(tuple: ProductTuple, image: string | null): ProductTuple {
+  const [id, name, sizeText, price, amount, kind, link, source, flags] = tuple;
+  return image ? [id, name, sizeText, price, amount, kind, link, source, flags, image] : [id, name, sizeText, price, amount, kind, link, source, flags];
+}
+
 function writeJson(path: string, value: unknown): void {
   const tmp = `${path}.tmp`;
   writeFileSync(tmp, JSON.stringify(value));
@@ -101,7 +121,7 @@ export function linkOffers(
           if (!productId) {
             productId = `actie:${offer.id}:${index}`;
             synthetic.set(key, productId);
-            extra.push([productId, item.name, item.sizeText, price, quantity?.amount ?? null, quantity?.kind ?? null, '', 1, FLAG_FROM_OFFER]);
+            extra.push([productId, item.name, item.sizeText, price, quantity?.amount ?? null, quantity?.kind ?? null, '', 1, FLAG_FROM_OFFER, item.image ?? null]);
           }
         }
       }
@@ -151,13 +171,21 @@ export function exportData(db: Db, outDir: string, now: Date = new Date()): Meta
     else if (offerState?.source) sources.push(offerState.source);
     if (offerState?.source) sources.push(offerState.source);
 
-    const tuples: ProductTuple[] = products.map((p) => [p.id, p.name, p.sizeText, p.price, p.amount, p.kind, p.link, 0, 0]);
+    // Een product zonder eigen foto krijgt de foto uit een aanbieding waaraan het gekoppeld is.
+    const offerImages = new Map<string, string>();
+    for (const offer of linked) {
+      for (const item of offer.products) if (item.productId && item.image && !offerImages.has(item.productId)) offerImages.set(item.productId, item.image);
+    }
+    const tuples: ProductTuple[] = products.map((p) => [p.id, p.name, p.sizeText, p.price, p.amount, p.kind, p.link, 0, 0, p.image ?? offerImages.get(p.id) ?? null]);
+    const all = [...tuples, ...extra];
+    const imageBase = commonImageBase(all.map((t) => t[9] ?? null));
     const file: ProductFile = {
       chain,
       generatedAt,
       urlPrefix: productState?.urlPrefix ?? null,
+      ...(imageBase ? { imageBase } : {}),
       sources,
-      products: [...tuples, ...extra],
+      products: all.map((t) => (t[9] ? withImage(t, t[9].slice(imageBase.length)) : withImage(t, null))),
     };
     writeJson(join(outDir, `products-${chain}.json`), file);
 

@@ -35,6 +35,7 @@ interface JumboProduct {
   title?: string;
   subtitle?: string | null;
   link?: string;
+  image?: string;
   price?: { price?: number | null; promoPrice?: number | null };
 }
 
@@ -84,9 +85,23 @@ export function mapJumboProducts(products: readonly JumboProduct[]): OfferProduc
       sizeText: product.subtitle ?? '',
       regularPrice: cents / 100,
       promoPrice: typeof promoCents === 'number' && promoCents < cents ? promoCents / 100 : null,
+      image: product.image?.startsWith('https://') ? product.image : null,
     });
   }
   return rows;
+}
+
+/**
+ * Producten van een actie op de detailpagina. Tot eind november 2026 hingen ze aan de actie zelf;
+ * sindsdien staan ze in een apart blok "promotion-products:<id>". Beide worden gelezen.
+ */
+export function detailProducts(root: unknown, promotionId: string): JumboProduct[] {
+  // In het nieuwe formaat staan aan de actie alleen nog stubs (id zonder titel of prijs).
+  const detail = collectPromotions(root).find((p) => p.id === promotionId && p.products?.some((x) => x.title && x.link));
+  if (detail?.products) return detail.products;
+  const data = (root as { data?: Record<string, { products?: unknown } | undefined> } | null)?.data;
+  const separate = data?.[`promotion-products:${promotionId}`]?.products;
+  return Array.isArray(separate) ? (separate as JumboProduct[]) : [];
 }
 
 export function toOfferRow(promotion: JumboPromotion, products: OfferProductRow[]): OfferRow {
@@ -114,7 +129,7 @@ async function fetchOffers(context: AdapterContext): Promise<FetchResult<OfferRo
   const overview = collectPromotions(extractNuxtData<unknown>(await context.http.text(OVERVIEW_URL))).filter(isStorePromotion);
   if (overview.length === 0) throw new Error('Geen acties gevonden op jumbo.com/aanbiedingen');
 
-  const cachePath = join(context.cacheDir, 'jumbo-acties.json');
+  const cachePath = join(context.cacheDir, 'jumbo-acties-v3.json');
   let cache: DetailCache = {};
   try {
     if (existsSync(cachePath)) cache = JSON.parse(readFileSync(cachePath, 'utf8')) as DetailCache;
@@ -133,8 +148,7 @@ async function fetchOffers(context: AdapterContext): Promise<FetchResult<OfferRo
     if (stale && promotion.url) {
       try {
         const html = await context.http.text(ORIGIN + promotion.url);
-        const detail = collectPromotions(extractNuxtData<unknown>(html)).find((p) => p.id === promotion.id && p.products);
-        products = mapJumboProducts(detail?.products ?? []);
+        products = mapJumboProducts(detailProducts(extractNuxtData<unknown>(html), promotion.id));
         fresh[promotion.id] = { fetchedAt: new Date().toISOString(), products };
         fetched++;
         if (fetched % 25 === 0) context.log(`  Jumbo: ${fetched} actiepagina's opgehaald…`);

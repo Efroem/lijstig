@@ -4,7 +4,7 @@ import { formatEuro } from '../shared/units';
 import { useAppState, useDispatch, type ListItem, type ResultView as ViewMode } from '../state/appState';
 import { useData } from '../state/data';
 import { useAllocations } from '../state/useAllocations';
-import { ChainBadge, EmptyState, SourceTag, Stepper } from '../ui/common';
+import { ChainBadge, EmptyState, SourceTag, Stepper, Thumb } from '../ui/common';
 import { formatDistance } from '../ui/format';
 import { AlertIcon } from '../ui/icons';
 import { OfferNote, productLabel, UnitPriceText } from './ItemCard';
@@ -31,6 +31,7 @@ function GroupLine({ item, line, today }: { item: ListItem; line: PriceLine; tod
   return (
     <li className={['buy', item.checked ? 'checked' : '', line.offer ? 'has-deal' : ''].filter(Boolean).join(' ')}>
       <input type="checkbox" className="check" checked={item.checked} onChange={() => dispatch({ type: 'toggleChecked', id: item.id })} aria-label={`${product.name} afvinken`} />
+      <Thumb src={product.image} size={44} />
       <div className="buy-text">
         <span className="buy-name">
           {line.count > 1 && <strong>{line.count}× </strong>}

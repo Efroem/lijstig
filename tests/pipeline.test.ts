@@ -108,7 +108,7 @@ const OFFER_SOURCE = { id: 'acties', label: 'acties.nl', url: 'https://acties.nl
 
 function stored(id: string, name: string, sizeText: string, price: number) {
   const [, amount, unit] = sizeText.match(/^(\d+) (g|ml)$/) ?? [];
-  return { chain: 'dirk' as const, id, name, brand: null, sizeText, amount: amount ? Number(amount) : null, kind: (unit as 'g' | 'ml' | undefined) ?? null, price, link: null, ean: null, sourceId: 'test', fetchedAt: '2026-11-09T07:00:00.000Z' };
+  return { chain: 'dirk' as const, id, name, brand: null, sizeText, amount: amount ? Number(amount) : null, kind: (unit as 'g' | 'ml' | undefined) ?? null, price, link: null, ean: null, image: null, sourceId: 'test', fetchedAt: '2026-11-09T07:00:00.000Z' };
 }
 
 function storedOffer(id: string, products: { productId: string | null; name: string; sizeText: string; regularPrice: number | null; promoPrice: number | null }[]) {
@@ -142,7 +142,7 @@ describe('linkOffers', () => {
   it('maakt een actieproduct als koppelen niet lukt, en hergebruikt dat', () => {
     const item = { productId: null, name: 'Handsinaasappels', sizeText: '2000 g', regularPrice: null, promoPrice: 2.89 };
     const { offers, extra } = linkOffers('dirk', products, [storedOffer('a', [item]), storedOffer('a-plus', [{ ...item, regularPrice: 2.89, promoPrice: 1.99 }])], OFFER_SOURCE);
-    expect(extra).toEqual([['actie:a:0', 'Handsinaasappels', '2000 g', 2.89, 2000, 'g', '', 1, FLAG_FROM_OFFER]]);
+    expect(extra).toEqual([['actie:a:0', 'Handsinaasappels', '2000 g', 2.89, 2000, 'g', '', 1, FLAG_FROM_OFFER, null]]);
     expect(offers.map((o) => o.products[0].productId)).toEqual(['actie:a:0', 'actie:a:0']);
   });
 

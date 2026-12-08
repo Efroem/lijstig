@@ -354,6 +354,8 @@ export interface Suggestion {
   picks: Partial<Record<ChainId, string>>;
   lowestPrice: number;
   score: number;
+  /** Foto van een van de gevonden producten, als er een is. */
+  image: string | null;
 }
 
 /** Suggesties tijdens het typen, ontdubbeld over ketens heen. */
@@ -374,6 +376,7 @@ export function suggest(text: string, catalogs: Partial<Record<ChainId, Catalog>
           known.picks[chain] = product.id;
         }
         known.lowestPrice = Math.min(known.lowestPrice, product.price);
+        known.image ??= product.image;
         known.score = Math.max(known.score, score);
       } else {
         const size = product.sizeText && !normalize(product.name).includes(normalize(product.sizeText)) ? product.sizeText : '';
@@ -385,6 +388,7 @@ export function suggest(text: string, catalogs: Partial<Record<ChainId, Catalog>
           picks: { [chain]: product.id },
           lowestPrice: product.price,
           score,
+          image: product.image,
         });
       }
     }

@@ -8,6 +8,8 @@ import { parseQuantity, type Quantity } from '../../src/shared/units.ts';
 import type { AdapterContext, ChainAdapter, FetchResult, ProductRow } from './types.ts';
 
 const GATEWAY = 'https://gateway.vomar.nl';
+/** Bestandsserver van vomar.nl (staat in de configuratie van de site). */
+const FILES = 'https://d3vricquk1sjgf.cloudfront.net/';
 const SOURCE = { id: 'vomar.nl', label: 'vomar.nl', url: 'https://www.vomar.nl/producten' };
 
 interface Department {
@@ -24,6 +26,7 @@ export interface VomarProduct {
   price?: number;
   primaryEan?: string;
   brand?: string;
+  images?: { fileName?: string; imageType?: string }[];
 }
 
 interface ProductPage {
@@ -54,6 +57,7 @@ export function mapVomarProduct(product: VomarProduct, departmentSlug: string): 
     price: product.price,
     link: `${departmentSlug}/x/x/${product.articleNumber}`,
     ean: product.primaryEan?.trim() || null,
+    image: product.images?.[0]?.fileName ? FILES + product.images[0].fileName : null,
   };
 }
 

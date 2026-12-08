@@ -26,6 +26,7 @@ interface PromotionItem {
   name?: string;
   display_name?: string;
   brand?: { value?: string };
+  thumbnail?: { url?: string };
   promotion_meta_data?: PromotionMeta;
   product_link?: string;
   first_child_product_link?: string;
@@ -113,6 +114,7 @@ export function parseHoogvlietOffers(html: string): OfferRow[] {
                   sizeText: meta.promotie_beschrijving ?? '',
                   regularPrice,
                   promoPrice: mechanism.type === 'price' ? mechanism.price : null,
+                  image: item.thumbnail?.url?.startsWith('https://') ? item.thumbnail.url : null,
                 },
               ]
             : [],

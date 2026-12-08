@@ -7,7 +7,7 @@ import type { Offer, Product } from '../shared/types';
 import { formatEuro, formatQuantity, formatUnitPrice, type UnitPrice } from '../shared/units';
 import { useDispatch } from '../state/appState';
 import { useData, type Row } from '../state/data';
-import { ChainBadge, SourceTag, Stepper } from '../ui/common';
+import { ChainBadge, SourceTag, Stepper, Thumb } from '../ui/common';
 import { validityText } from '../ui/format';
 import { AlertIcon, ChevronIcon, PencilIcon, TagIcon, TrashIcon } from '../ui/icons';
 import { ProductPicker } from './ProductPicker';
@@ -61,6 +61,7 @@ function LineRow({ line, cheapest, onPick, today }: { line: PriceLine; cheapest:
         </span>
       </div>
       <div className="line-body">
+        <Thumb src={product.image} size={40} />
         <span className="line-name">
           {product.url ? (
             <a href={product.url} target="_blank" rel="noreferrer">
@@ -107,6 +108,7 @@ function OtherOffers({ offers, onChoose, today }: { offers: ItemOffer[]; onChoos
               </span>
             </div>
             <div className="line-body">
+              <Thumb src={offer.product.image} size={40} />
               <span className="line-name">{productLabel(offer.product)}</span>
               <UnitPriceText perUnit={offer.priced.perUnit} />
             </div>
@@ -181,6 +183,7 @@ export function ItemCard({ row }: { row: Row }) {
           onChange={() => dispatch({ type: 'toggleChecked', id: item.id })}
           aria-label={`${item.text} afvinken`}
         />
+        {!editing && <Thumb src={best?.product.image} size={48} />}
         {editing ? (
           <form className="item-edit" onSubmit={saveEdit}>
             <input type="text" value={draft} onChange={(event) => setDraft(event.target.value)} aria-label="Product wijzigen" autoFocus />
@@ -193,16 +196,16 @@ export function ItemCard({ row }: { row: Row }) {
           </form>
         ) : (
           <button type="button" className="item-main" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-            <span className="item-text">{item.text}</span>
+            <span className="item-text">
+              {item.text}
+              <span className={open ? 'chevron open' : 'chevron'} aria-hidden="true">
+                <ChevronIcon size={18} />
+              </span>
+            </span>
             <span className="item-summary">{summary}</span>
           </button>
         )}
         {!editing && <Stepper value={item.count} onChange={(count) => dispatch({ type: 'setCount', id: item.id, count })} label={`Aantal ${item.text}`} />}
-        {!editing && (
-          <button type="button" className={open ? 'icon-button chevron open' : 'icon-button chevron'} onClick={() => setOpen((o) => !o)} aria-label={open ? 'Inklappen' : 'Prijzen per winkel tonen'}>
-            <ChevronIcon />
-          </button>
-        )}
       </div>
 
       {open && !editing && (

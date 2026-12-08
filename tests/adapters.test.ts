@@ -7,11 +7,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { aldiName, categoryUrlsFromSitemap, parseCategoryPage, parseOffersPage } from '../pipeline/adapters/aldi';
+import { aldiImage, aldiName, categoryUrlsFromSitemap, parseCategoryPage, parseOffersPage } from '../pipeline/adapters/aldi';
 import { mapDetailresultOffers } from '../pipeline/adapters/detailresult';
 import { parseHoogvlietOffers } from '../pipeline/adapters/hoogvliet';
 import { ADAPTERS } from '../pipeline/adapters/index';
-import { collectPromotions, isStorePromotion, mapJumboProducts, toOfferRow } from '../pipeline/adapters/jumbo';
+import { collectPromotions, detailProducts, isStorePromotion, mapJumboProducts, toOfferRow } from '../pipeline/adapters/jumbo';
 import { parseLidlOffers } from '../pipeline/adapters/lidl';
 import { extractNextData, extractNuxtData, toLocalDate, toLocalEndDate } from '../pipeline/adapters/shared';
 import { isUnavailable } from '../pipeline/adapters/types';
@@ -78,7 +78,7 @@ describe('Dirk en DekaMarkt', () => {
       validFrom: '2026-11-04',
       validUntil: '2026-11-10',
     });
-    expect(potatoes.products[0]).toEqual({ productId: '108146', name: '1 de Beste Aardappelen kruimig', sizeText: '1 kg', regularPrice: 1.09, promoPrice: 0.99 });
+    expect(potatoes.products[0]).toEqual({ productId: '108146', name: '1 de Beste Aardappelen kruimig', sizeText: '1 kg', regularPrice: 1.09, promoPrice: 0.99, image: null });
     expect(trial.label).toBe('Probeerprijs');
     expect(trial.mechanism).toEqual({ type: 'price', price: 0.49 });
   });
@@ -94,7 +94,7 @@ describe('Dirk en DekaMarkt', () => {
       validFrom: '2026-12-02',
       validUntil: '2026-12-08',
     });
-    expect(rows[0].products[0]).toEqual({ productId: '113449', name: '1 de Beste Bistro minikrieltjes', sizeText: '700 g', regularPrice: 1.35, promoPrice: 0.99 });
+    expect(rows[0].products[0]).toEqual({ productId: '113449', name: '1 de Beste Bistro minikrieltjes', sizeText: '700 g', regularPrice: 1.35, promoPrice: 0.99, image: null });
     expect(rows[1].label).toBe('STUNTPRIJS');
     // "500 GRAM" is alleen een hoeveelheid, geen actietekst.
     expect(rows[2].label).toBe('');
@@ -131,7 +131,7 @@ describe('Jumbo', () => {
     const detail = collectPromotions(json('jumbo-detail.json')).find((p) => p.products);
     expect(detail?.id).toBe('3023487');
     const row = toOfferRow(detail!, mapJumboProducts(detail!.products!));
-    expect(row.products).toEqual([{ productId: 'jumbo-pitloze-druiven-wit-500-g-306009BAK', name: 'Jumbo Pitloze Druiven Wit 500 g', sizeText: '500 G', regularPrice: 2.59, promoPrice: null }]);
+    expect(row.products).toEqual([{ productId: 'jumbo-pitloze-druiven-wit-500-g-306009BAK', name: 'Jumbo Pitloze Druiven Wit 500 g', sizeText: '500 G', regularPrice: 2.59, promoPrice: null, image: null }]);
     expect(row.url).toBe('https://www.jumbo.com/aanbiedingen/pitloze-witte-druiven/3023487');
   });
 });
@@ -151,7 +151,7 @@ describe('Aldi', () => {
   it('leest producten met de huidige prijs en zet het merk voor de naam', () => {
     const rows = parseCategoryPage(fixture('aldi-category.html'));
     expect(rows).toHaveLength(4);
-    expect(rows.find((r) => r.id === '1240380')).toEqual({ id: '1240380', name: 'Milsani Verse magere melk', brand: 'MILSANI', sizeText: '1 l', price: 0.95, link: 'verse-magere-melk-1240380.html' });
+    expect(rows.find((r) => r.id === '1240380')).toEqual({ id: '1240380', name: 'Milsani Verse magere melk', brand: 'MILSANI', sizeText: '1 l', price: 0.95, link: 'verse-magere-melk-1240380.html', image: null });
     // Afgeprijsd product: de huidige prijs telt, niet de doorgestreepte.
     expect(rows.find((r) => r.id === '1244671')?.price).toBe(0.79);
     expect(aldiName({ objectID: '1', name: 'Coca-Cola regular', brandName: 'COCA-COLA' })).toBe('Coca-Cola regular');
@@ -179,7 +179,7 @@ describe('Hoogvliet', () => {
 
   it('maakt van een groepsactie met vaste prijs één actieproduct', () => {
     expect(rows['202645018']).toMatchObject({ title: 'Coolbest 100% juice of Healthy People', mechanism: { type: 'price', price: 1.99 }, validFrom: '2026-11-04', validUntil: '2026-11-10' });
-    expect(rows['202645018'].products).toEqual([{ productId: null, name: 'Coolbest 100% juice of Healthy People', sizeText: 'Alle pakken van 1 liter', regularPrice: null, promoPrice: 1.99 }]);
+    expect(rows['202645018'].products).toEqual([{ productId: null, name: 'Coolbest 100% juice of Healthy People', sizeText: 'Alle pakken van 1 liter', regularPrice: null, promoPrice: 1.99, image: null }]);
   });
 
   it('rekent een meerstuksactie zonder vaste normale prijs niet door', () => {
@@ -227,6 +227,7 @@ describe('Vomar', () => {
       price: 1.68,
       link: 'vers/x/x/137115',
       ean: '8712800147008',
+      image: null,
     });
     expect(mapVomarProduct({ articleNumber: 1, description: 'Zonder prijs' }, 'vers')).toBeNull();
   });
@@ -289,5 +290,55 @@ describe('adapters', () => {
     const without = CHAIN_IDS.filter((chain) => isUnavailable(ADAPTERS[chain].offers));
     expect(without).toEqual(['ah', 'plus', 'vomar', 'spar']);
     expect(CHAIN_IDS.every((chain) => !isUnavailable(ADAPTERS[chain].products))).toBe(true);
+  });
+});
+
+describe('productfoto’s', () => {
+  it('Aldi: kiest de hoofdfoto en vraagt een klein formaat', () => {
+    expect(
+      aldiImage({
+        objectID: '1',
+        assets: [
+          { type: 'seal', url: 'https://s7g10.scene7.com/is/image/aldinord/PEFC-2' },
+          { type: 'primary', url: 'https://s7g10.scene7.com/is/image/aldinord/product_1200608_main?bfc=on' },
+        ],
+      }),
+    ).toBe('https://s7g10.scene7.com/is/image/aldinord/product_1200608_main?wid=240&hei=240&fit=constrain');
+    expect(aldiImage({ objectID: '2' })).toBeNull();
+  });
+
+  it('Vomar: foto van de bestandsserver van de site', () => {
+    const row = mapVomarProduct({ articleNumber: 1, description: 'Kaas', price: 2, images: [{ fileName: 'product-images/abc.png' }] }, 'vers');
+    expect(row?.image).toBe('https://d3vricquk1sjgf.cloudfront.net/product-images/abc.png');
+  });
+
+  it('Dirk en DekaMarkt: relatief pad wordt een klein formaat op de bestandsserver', () => {
+    const root = { offers: [{ offerId: 1, headerText: 'Kaas', products: [{ productId: 5, normalPrice: 3, offerPrice: 2, productInformation: { headerText: 'Kaas', image: 'artikelen/5_1.png' } }] }] };
+    const [row] = mapDetailresultOffers(root, 'https://www.dirk.nl/aanbiedingen', 'https://web-fileserver.dirk.nl/');
+    expect(row.products[0].image).toBe('https://web-fileserver.dirk.nl/artikelen/5_1.png?width=240');
+    expect(mapDetailresultOffers(root, 'https://www.dirk.nl/aanbiedingen')[0].products[0].image).toBeNull();
+  });
+
+  it('Jumbo: neemt de foto van het product over', () => {
+    const [product] = mapJumboProducts([{ title: 'Druiven', link: '/producten/druiven-1', image: 'https://www.jumbo.com/dam-images/x.png', price: { price: 259 } }]);
+    expect(product.image).toBe('https://www.jumbo.com/dam-images/x.png');
+  });
+});
+
+describe('Jumbo, formaat december 2026', () => {
+  it('leest de producten uit het aparte blok als de actie alleen stubs bevat', () => {
+    const root = json('jumbo-detail-2026-12.json');
+    const products = mapJumboProducts(detailProducts(root, '3025365'));
+    expect(products).toHaveLength(2);
+    expect(products[0]).toMatchObject({
+      productId: 'jumbo-sint-paardjes-melk-en-witte-chocolade-praline-125-g-760877ZK',
+      name: 'Jumbo Sint Paardjes Melk- en Witte Chocolade Praliné 125 g',
+      regularPrice: 3.29,
+    });
+    expect(products[0].image).toMatch(/^https:\/\/www\.jumbo\.com\/dam-images\//);
+  });
+
+  it('leest het oude formaat nog steeds', () => {
+    expect(mapJumboProducts(detailProducts(json('jumbo-detail.json'), '3023487'))).toHaveLength(1);
   });
 });

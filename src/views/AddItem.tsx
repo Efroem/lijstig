@@ -4,7 +4,7 @@ import { suggest, type Catalog, type Suggestion } from '../shared/matching';
 import { formatEuro } from '../shared/units';
 import { useDispatch } from '../state/appState';
 import { useData } from '../state/data';
-import { ChainDot } from '../ui/common';
+import { ChainDot, Thumb } from '../ui/common';
 import { PlusIcon } from '../ui/icons';
 
 /** "2x melk" of "2 x melk" → aantal 2. */
@@ -126,6 +126,7 @@ export function AddItem() {
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => addSuggestion(suggestion)}
             >
+              <Thumb src={suggestion.image} size={40} />
               <span className="suggest-main">
                 {suggestion.name}
                 {suggestion.sizeText && <span className="muted"> · {suggestion.sizeText}</span>}

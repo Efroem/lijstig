@@ -78,6 +78,8 @@ Verder:
 - Prijzen zijn landelijke webwinkelprijzen; een filiaal kan afwijken.
 - AH to go, SPAR express, SPAR city en SPAR university tellen niet als filiaal.
 - Filialen komen uit OpenStreetMap en kunnen onvolledig zijn.
+- Productfoto's zijn er voor het hele assortiment van Aldi en Vomar en voor producten in de aanbieding;
+  voor de rest levert de open dataset geen foto's. Foto's worden rechtstreeks van de supermarkt geladen.
 
 ## Gratis deployen
 

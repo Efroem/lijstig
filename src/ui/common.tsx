@@ -1,8 +1,8 @@
-import { Component, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Component, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CHAINS, type ChainId } from '../shared/chains';
 import type { SourceRef } from '../shared/types';
 import { ageInDays, formatDayTime, shortSourceLabel, sourceCaption, sourceTime } from './format';
-import { CloseIcon, MinusIcon, PlusIcon } from './icons';
+import { BasketIcon, CloseIcon, MinusIcon, PlusIcon } from './icons';
 
 export function ChainBadge({ chain, short = false }: { chain: ChainId; short?: boolean }) {
   const info = CHAINS[chain];
@@ -91,6 +91,36 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         <div className="sheet-body">{children}</div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Productfoto. Wordt rechtstreeks van de server van de supermarkt geladen (niet gekopieerd);
+ * zonder foto of als laden mislukt, staat er een neutraal vlak.
+ */
+export function Thumb({ src, size = 44 }: { src: string | null | undefined; size?: number }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const style = { width: size, height: size } as CSSProperties;
+  if (!src || failed === src) {
+    return (
+      <span className="thumb thumb-empty" style={style} aria-hidden="true">
+        <BasketIcon size={Math.round(size * 0.45)} />
+      </span>
+    );
+  }
+  return (
+    <img
+      className="thumb"
+      style={style}
+      src={src}
+      width={size}
+      height={size}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(src)}
+    />
   );
 }
 

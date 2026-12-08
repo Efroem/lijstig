@@ -16,6 +16,7 @@ export function product(chain: ChainId, id: string, name: string, sizeText: stri
     price,
     quantity: parseQuantity(sizeText, name),
     url: null,
+    image: null,
     source: SOURCE,
     fromOffer: false,
     ...indexName(name),

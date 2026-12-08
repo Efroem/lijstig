@@ -28,6 +28,7 @@ export interface StoredProduct {
   price: number;
   link: string | null;
   ean: string | null;
+  image: string | null;
   sourceId: string;
   fetchedAt: string;
 }
@@ -38,6 +39,7 @@ export interface StoredOfferProduct {
   sizeText: string;
   regularPrice: number | null;
   promoPrice: number | null;
+  image?: string | null;
 }
 
 export interface StoredOffer {
@@ -153,6 +155,9 @@ export class Db {
     this.db = new DatabaseSync(path);
     this.db.exec('PRAGMA journal_mode = WAL;');
     this.db.exec(SCHEMA);
+    // Kolommen die later zijn toegevoegd; bestaande caches krijgen ze er hier bij.
+    const columns = (this.db.prepare('PRAGMA table_info(products)').all() as Row[]).map((r) => String(r.name));
+    if (!columns.includes('image')) this.db.exec('ALTER TABLE products ADD COLUMN image TEXT');
   }
 
   close(): void {
@@ -193,7 +198,7 @@ export class Db {
   }
 
   /** Vervangt het assortiment van een keten in één transactie. */
-  replaceProducts(chain: ChainId, rows: Omit<StoredProduct, 'chain' | 'sourceId' | 'fetchedAt'>[], source: SourceInfo, fetchedAt: string, urlPrefix: string | null): void {
+  replaceProducts(chain: ChainId, rows: (Omit<StoredProduct, 'chain' | 'sourceId' | 'fetchedAt' | 'image'> & { image?: string | null })[], source: SourceInfo, fetchedAt: string, urlPrefix: string | null): void {
     this.transaction(() => {
       const previous = new Map<string, number>();
       for (const row of this.db.prepare('SELECT id, price FROM products WHERE chain = ?').all(chain) as Row[]) {
@@ -201,12 +206,12 @@ export class Db {
       }
       this.db.prepare('DELETE FROM products WHERE chain = ?').run(chain);
       const insert = this.db.prepare(
-        `INSERT OR REPLACE INTO products (chain, id, name, brand, size_text, amount, kind, price, link, ean, source_id, fetched_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT OR REPLACE INTO products (chain, id, name, brand, size_text, amount, kind, price, link, ean, image, source_id, fetched_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       );
       const history = this.db.prepare('INSERT INTO price_history (chain, id, price, source_id, seen_at) VALUES (?, ?, ?, ?, ?)');
       for (const row of rows) {
-        insert.run(chain, row.id, row.name, row.brand, row.sizeText, row.amount, row.kind, row.price, row.link, row.ean, source.id, fetchedAt);
+        insert.run(chain, row.id, row.name, row.brand, row.sizeText, row.amount, row.kind, row.price, row.link, row.ean, row.image ?? null, source.id, fetchedAt);
         if (previous.get(row.id) !== row.price) history.run(chain, row.id, row.price, source.id, fetchedAt);
       }
       this.markOk(chain, 'products', rows.length, source, fetchedAt, urlPrefix);
@@ -252,6 +257,7 @@ export class Db {
       price: Number(r.price),
       link: r.link === null ? null : String(r.link),
       ean: r.ean === null ? null : String(r.ean),
+      image: r.image === null || r.image === undefined ? null : String(r.image),
       sourceId: String(r.source_id),
       fetchedAt: String(r.fetched_at),
     }));

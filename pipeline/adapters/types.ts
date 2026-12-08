@@ -19,6 +19,8 @@ export interface ProductRow {
   /** Pad achter het url-voorvoegsel van de keten; weglaten als het gelijk is aan `id`. */
   link?: string | null;
   ean?: string | null;
+  /** Productfoto (volledige URL) op de server van de supermarkt. */
+  image?: string | null;
 }
 
 export interface OfferProductRow {
@@ -28,6 +30,8 @@ export interface OfferProductRow {
   sizeText: string;
   regularPrice: number | null;
   promoPrice: number | null;
+  /** Productfoto (volledige URL) op de server van de supermarkt. */
+  image?: string | null;
 }
 
 export interface OfferRow {

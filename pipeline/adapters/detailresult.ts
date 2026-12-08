@@ -13,7 +13,7 @@ interface RawOfferProduct {
   productId?: number;
   normalPrice?: number;
   offerPrice?: number;
-  productInformation?: { headerText?: string; packaging?: string; brand?: string } | null;
+  productInformation?: { headerText?: string; packaging?: string; brand?: string; image?: string } | null;
 }
 
 interface RawOffer {
@@ -93,12 +93,19 @@ function datePart(value: string | undefined): string | null {
   return value && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null;
 }
 
-export function parseDetailresultOffers(html: string, offersUrl: string): OfferRow[] {
-  return mapDetailresultOffers(extractNuxtData<unknown>(html), offersUrl);
+export function parseDetailresultOffers(html: string, offersUrl: string, imageBase?: string): OfferRow[] {
+  return mapDetailresultOffers(extractNuxtData<unknown>(html), offersUrl, imageBase);
+}
+
+/** "artikelen/123_1.png" → klein formaat op de bestandsserver van de keten. */
+function imageUrl(path: string | undefined, imageBase: string | undefined): string | null {
+  if (!path || !imageBase) return null;
+  if (path.startsWith('https://')) return path;
+  return `${imageBase}${path.replace(/^\/+/, '')}?width=240`;
 }
 
 /** Zet de (al uitgepakte) paginadata om naar actieregels. */
-export function mapDetailresultOffers(root: unknown, offersUrl: string): OfferRow[] {
+export function mapDetailresultOffers(root: unknown, offersUrl: string, imageBase?: string): OfferRow[] {
   const rows: OfferRow[] = [];
   for (const offer of collectOffers(root)) {
     const sign = (offer.textPriceSign ?? offer.bannerText ?? '').replace(/[_\s]+/g, ' ').trim();
@@ -133,6 +140,7 @@ export function mapDetailresultOffers(root: unknown, offersUrl: string): OfferRo
         sizeText: product.productInformation?.packaging?.trim() ?? '',
         regularPrice,
         promoPrice,
+        image: imageUrl(product.productInformation?.image, imageBase),
       });
     }
     if (products.length === 0) {
@@ -162,9 +170,11 @@ export function mapDetailresultOffers(root: unknown, offersUrl: string): OfferRo
 
 export function detailresultOffers(origin: string, label: string): Dataset<OfferRow> {
   const url = `${origin}/aanbiedingen`;
+  // Foto's staan op web-fileserver.<domein>, bijvoorbeeld web-fileserver.dirk.nl.
+  const imageBase = `https://web-fileserver.${new URL(origin).hostname.replace(/^www\./, '')}/`;
   return {
     fetch: async (context) => {
-      const rows = parseDetailresultOffers(await context.http.text(url), url);
+      const rows = parseDetailresultOffers(await context.http.text(url), url, imageBase);
       if (rows.length === 0) throw new Error(`Geen aanbiedingen gevonden op ${url}`);
       return { rows, source: { id: label, label, url } };
     },

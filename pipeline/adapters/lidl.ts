@@ -28,6 +28,7 @@ interface LidlItem {
   storeEndDate?: number;
   stockAvailability?: { badgeInfoV2?: { validFrom?: number; validUntil?: number }[] };
   lidlPlus?: { price?: LidlPrice; lidlPlusText?: string; highlightText?: string }[];
+  image?: string;
 }
 
 function positive(value: number | undefined): number | null {
@@ -67,6 +68,7 @@ export function parseLidlOffers(html: string, today: string = toLocalDate(new Da
     const url = item.canonicalUrl ? ORIGIN + item.canonicalUrl : OFFERS_URL;
     const id = String(item.productId);
     const description = [sizeText, stripTags(facts)].filter(Boolean).join(' · ').slice(0, 200);
+    const image = typeof item.image === 'string' && item.image.startsWith('https://') ? item.image : null;
 
     // Zonder weekperiode en zonder doorgestreepte prijs is dit de gewone prijs en geen actie;
     // dan telt alleen een eventuele Lidl Plus-korting.
@@ -81,7 +83,7 @@ export function parseLidlOffers(html: string, today: string = toLocalDate(new Da
         validUntil,
         requiresCard: false,
         url,
-        products: [{ productId: null, name: title, sizeText, regularPrice: oldPrice, promoPrice: price }],
+        products: [{ productId: null, name: title, sizeText, regularPrice: oldPrice, promoPrice: price, image }],
       });
     }
 
@@ -100,7 +102,7 @@ export function parseLidlOffers(html: string, today: string = toLocalDate(new Da
         requiresCard: true,
         url,
         // Zelfde naam en inhoud als hierboven, zodat beide acties aan hetzelfde product hangen.
-        products: [{ productId: null, name: title, sizeText, regularPrice: price, promoPrice: plusPrice }],
+        products: [{ productId: null, name: title, sizeText, regularPrice: price, promoPrice: plusPrice, image }],
       });
     }
   }

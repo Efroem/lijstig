@@ -4,7 +4,7 @@ import { findCandidates, prepareQuery } from '../shared/matching';
 import { formatEuro, formatUnitPrice, unitPrice } from '../shared/units';
 import { useDispatch, type ListItem } from '../state/appState';
 import { useData } from '../state/data';
-import { Sheet, SourceTag } from '../ui/common';
+import { Sheet, SourceTag, Thumb } from '../ui/common';
 import { CheckIcon, SearchIcon } from '../ui/icons';
 
 /** Laat de gebruiker zelf kiezen welk product bij een keten bedoeld is. */
@@ -42,6 +42,7 @@ export function ProductPicker({ item, chain, currentId, onClose }: { item: ListI
           return (
             <li key={product.id}>
               <button type="button" className={selected ? 'pick selected' : 'pick'} onClick={() => choose(product.id)}>
+                <Thumb src={product.image} size={44} />
                 <span className="pick-text">
                   <span className="pick-name">{product.name}</span>
                   <span className="pick-meta">

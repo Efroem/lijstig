@@ -31,6 +31,7 @@ export interface AldiProduct {
   productSlug?: string;
   currentPrice?: AldiPrice;
   promotionPrices?: AldiPrice[];
+  assets?: { type?: string; url?: string }[];
 }
 
 interface CategoryPage {
@@ -51,6 +52,14 @@ export function aldiName(product: AldiProduct): string {
   const brand = (product.brandName ?? '').trim();
   if (!brand || name.toLowerCase().includes(brand.toLowerCase())) return name;
   return `${titleCase(brand)} ${name}`;
+}
+
+/** Productfoto in een klein formaat (Scene7 schaalt zelf). */
+export function aldiImage(product: AldiProduct): string | null {
+  const assets = product.assets ?? [];
+  const asset = assets.find((a) => a.type === 'primary') ?? assets.find((a) => a.type !== 'seal');
+  const url = asset?.url?.split('?')[0];
+  return url && url.startsWith('https://') ? `${url}?wid=240&hei=240&fit=constrain` : null;
 }
 
 /** "2 VOOR": de getoonde prijs is dan de prijs van de hele set. */
@@ -87,6 +96,7 @@ export function parseCategoryPage(html: string): ProductRow[] {
           // Bij een setprijs ("2 VOOR") is de stuksprijs de doorgestreepte prijs gedeeld door het aantal.
           price: size > 1 ? (current.strikePrice?.strikePriceValue ?? current.priceValue) / size : current.priceValue,
           link: hit.productSlug ? `${hit.productSlug}.html` : '',
+          image: aldiImage(hit),
         });
       }
     }
@@ -152,6 +162,7 @@ export function parseOffersPage(html: string): OfferRow[] {
             sizeText,
             regularPrice: strike !== null ? strike / size : null,
             promoPrice: size > 1 ? price.priceValue / size : price.priceValue,
+            image: aldiImage(item),
           },
         ],
       });

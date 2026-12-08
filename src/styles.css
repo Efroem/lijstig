@@ -797,7 +797,10 @@ s {
 
 .suggest-item {
   display: grid;
-  gap: 2px;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+  gap: 2px 10px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
@@ -850,10 +853,35 @@ s {
 }
 
 .item-top {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  padding: 8px 4px 8px 12px;
+  gap: 8px 10px;
+  padding: 10px 10px 10px 12px;
+}
+
+/* Op een telefoon krijgt de tekst de hele breedte en staan de aantalknoppen eronder. */
+@media (max-width: 560px) {
+  .item-top {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .item-top > .stepper {
+    grid-column: 3;
+    justify-self: end;
+    margin-top: -6px;
+  }
+
+  .item-top > .item-edit {
+    grid-column: 2 / -1;
+  }
+}
+
+.item-text .chevron {
+  display: inline-flex;
+  margin-left: 4px;
+  color: var(--muted);
+  vertical-align: -3px;
 }
 
 .item-main {
@@ -973,12 +1001,13 @@ s {
 
 .line-body {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
   font-size: 0.875rem;
 }
 
 .line-name {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -1596,4 +1625,44 @@ s {
     gap: 6px;
     padding-left: 10px;
   }
+}
+
+/* ---- Productfoto's ---- */
+
+.thumb {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.thumb-empty {
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.suggest-item > .thumb {
+  grid-row: span 2;
+}
+
+.suggest-item.generic > .suggest-main,
+.suggest-item.generic > .suggest-sub {
+  grid-column: 1 / -1;
+}
+
+.offer-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.offer-main > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
 }

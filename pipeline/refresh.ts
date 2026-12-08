@@ -69,6 +69,12 @@ function cleanText(text: string | null | undefined): string {
   return (text ?? '').replace(/\s+/g, ' ').trim();
 }
 
+/** Alleen echte https-adressen; al het andere wordt geen foto. */
+export function cleanImage(url: string | null | undefined): string | null {
+  const value = url?.trim();
+  return value && /^https:\/\/[^\s"<>]+$/.test(value) ? value : null;
+}
+
 export function prepareProducts(rows: readonly ProductRow[]) {
   const seen = new Set<string>();
   const out = [];
@@ -89,6 +95,7 @@ export function prepareProducts(rows: readonly ProductRow[]) {
       price: Math.round(row.price * 100) / 100,
       link: row.link ?? null,
       ean: row.ean ?? null,
+      image: cleanImage(row.image),
     });
   }
   return out;
@@ -106,7 +113,7 @@ export function prepareOffers(rows: readonly OfferRow[]) {
       title,
       description: cleanText(row.description),
       label: cleanText(row.label),
-      products: row.products.map((p) => ({ ...p, name: cleanText(p.name), sizeText: cleanText(p.sizeText) })),
+      products: row.products.map((p) => ({ ...p, name: cleanText(p.name), sizeText: cleanText(p.sizeText), image: cleanImage(p.image) })),
     });
   }
   return out;

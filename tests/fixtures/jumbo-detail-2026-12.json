@@ -1,0 +1,84 @@
+{
+ "data": {
+  "promotion-detail:3025365": {
+   "promotion": {
+    "active": true,
+    "id": "3025365",
+    "title": "Afprijzing Sinterklaas",
+    "subtitle": "Diverse soorten",
+    "group": "Week",
+    "end": {
+     "iso": "2026-12-20T23:59:00+01:00",
+     "__typename": "PromotionDateTime"
+    },
+    "start": {
+     "iso": "2026-12-06T00:01:00+01:00",
+     "__typename": "PromotionDateTime"
+    },
+    "url": "/aanbiedingen/afprijzing-sinterklaas/3025365",
+    "tags": [
+     {
+      "text": "1+1 gratis",
+      "inverse": false,
+      "__typename": "PromotionTag"
+     }
+    ],
+    "__typename": "Promotion",
+    "products": [
+     {
+      "id": "760877ZK",
+      "dataProcessingRestricted": false,
+      "__typename": "Product"
+     },
+     {
+      "id": "743312STK",
+      "dataProcessingRestricted": false,
+      "__typename": "Product"
+     }
+    ]
+   }
+  },
+  "promotion-products:3025365": {
+   "products": [
+    {
+     "id": "760877ZK",
+     "sku": "760877ZK",
+     "brand": "Jumbo",
+     "subtitle": "125 g",
+     "title": "Jumbo Sint Paardjes Melk- en Witte Chocolade Praliné 125 g",
+     "image": "https://www.jumbo.com/dam-images/fit-in/360x360/Products/17082026_1786981024424_1786981029253_8726900013125_1.png",
+     "link": "/producten/jumbo-sint-paardjes-melk-en-witte-chocolade-praline-125-g-760877ZK",
+     "price": {
+      "price": 329,
+      "promoPrice": null,
+      "pricePerUnit": {
+       "price": 2632,
+       "unit": "kg",
+       "__typename": "PricePerUnit"
+      },
+      "__typename": "Price"
+     }
+    },
+    {
+     "id": "743312STK",
+     "sku": "743312STK",
+     "brand": "Merkloos",
+     "subtitle": null,
+     "title": "Cadeautasje",
+     "image": "https://www.jumbo.com/dam-images/fit-in/360x360/Products/900440Papergiftbag2388c9428-35fb-42f9-9c0a-58136099cb68-1794814652464.png",
+     "link": "/producten/cadeautasje-743312STK",
+     "price": {
+      "price": 99,
+      "promoPrice": null,
+      "pricePerUnit": {
+       "price": 99,
+       "unit": "pieces",
+       "__typename": "PricePerUnit"
+      },
+      "__typename": "Price"
+     }
+    }
+   ]
+  }
+ }
+}

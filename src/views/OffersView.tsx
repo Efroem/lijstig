@@ -6,7 +6,7 @@ import type { Offer } from '../shared/types';
 import { formatEuro, formatUnitPrice, parseQuantity, unitPrice, type UnitPrice } from '../shared/units';
 import { useAppState, useDispatch } from '../state/appState';
 import { useData } from '../state/data';
-import { ChainBadge, EmptyState, SourceTag } from '../ui/common';
+import { ChainBadge, EmptyState, SourceTag, Thumb } from '../ui/common';
 import { validityText } from '../ui/format';
 import { CheckIcon, ExternalIcon, InfoIcon, PlusIcon, SearchIcon } from '../ui/icons';
 
@@ -63,8 +63,13 @@ function OfferCard({ offer, today, onList }: { offer: Offer; today: string; onLi
         <ChainBadge chain={offer.chain} />
         <span className="offer-valid">{validityText(offer, today) || 'looptijd onbekend'}</span>
       </div>
-      <h3 className="offer-title">{offer.title}</h3>
-      {detail && <p className="offer-detail">{detail}</p>}
+      <div className="offer-main">
+        <Thumb src={offer.products.find((p) => p.image)?.image} size={64} />
+        <div>
+          <h3 className="offer-title">{offer.title}</h3>
+          {detail && <p className="offer-detail">{detail}</p>}
+        </div>
+      </div>
       <div className="offer-price">
         {label && <span className="deal-label">{label}</span>}
         {promo !== null && <strong>{formatEuro(promo)}</strong>}
