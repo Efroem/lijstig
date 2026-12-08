@@ -22,7 +22,8 @@ function OfferCard({ offer, today, onList }: { offer: Offer; today: string; onLi
   const dispatch = useDispatch();
   const regular = uniquePrice(offer.products.map((p) => p.regularPrice));
   const promo = offer.mechanism.type === 'price' ? offer.mechanism.price : null;
-  const label = offer.label || describeMechanism(offer.mechanism);
+  // Bij een vaste actieprijs staat de prijs er al groot bij; dan is een apart label dubbel.
+  const label = offer.label || (offer.mechanism.type === 'price' ? '' : describeMechanism(offer.mechanism));
   const upcoming = Boolean(offer.validFrom && offer.validFrom > today);
   const sizes = [...new Set(offer.products.map((p) => p.sizeText).filter(Boolean))];
   const detail = offer.description || (sizes.length === 1 ? sizes[0] : '');
@@ -46,7 +47,7 @@ function OfferCard({ offer, today, onList }: { offer: Offer; today: string; onLi
       <h3 className="offer-title">{offer.title}</h3>
       {detail && <p className="offer-detail">{detail}</p>}
       <div className="offer-price">
-        <span className="deal-label">{label}</span>
+        {label && <span className="deal-label">{label}</span>}
         {promo !== null && <strong>{formatEuro(promo)}</strong>}
         {regular !== null && (promo === null || regular > promo + 0.004) && <span className="muted">{promo !== null ? <s>{formatEuro(regular)}</s> : <>normaal {formatEuro(regular)}</>}</span>}
         {offer.requiresCard && <span className="tag">met app of kaart</span>}

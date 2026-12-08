@@ -150,7 +150,10 @@ export function mapDetailresultOffers(root: unknown, offersUrl: string): OfferRo
 
     let index = 0;
     for (const group of groups.values()) {
-      rows.push({ ...base, id: index === 0 ? String(offer.offerId) : `${offer.offerId}-${index}`, mechanism: group.mechanism, products: group.products });
+      // Valt één actie uiteen in meerdere prijzen, dan krijgt een regel met één product diens naam,
+      // zodat er niet drie keer dezelfde titel onder elkaar staat.
+      const title = groups.size > 1 && group.products.length === 1 ? group.products[0].name : base.title;
+      rows.push({ ...base, title, id: index === 0 ? String(offer.offerId) : `${offer.offerId}-${index}`, mechanism: group.mechanism, products: group.products });
       index++;
     }
   }

@@ -87,3 +87,10 @@ AH to go, SPAR express, SPAR city en SPAR university. Afhaalpunten tellen ook ni
 - Filialen: wekelijks.
 - Elke prijs en elke aanbieding wordt met bron en ophaaltijdstip opgeslagen; de app toont beide.
 - Faalt een bron, dan blijft de vorige data uit de cache staan (met de oude datum) en gaat de rest gewoon door.
+
+## Logboek
+
+- **8 december 2026**: Dirk heeft de aanbiedingenpagina omgebouwd (andere veldnamen, actie-id als
+  tekst). De adapter leest nu beide formaten; er is een testfixture van het nieuwe formaat.
+- **8 december 2026**: Overpass gaf één keer een foutpagina (XML) in plaats van JSON. De vorige
+  filiaaldata bleef staan; de volgende run slaagde.
